@@ -1,0 +1,43 @@
+{
+  "stages": [
+    {
+      "id": "arrivals",
+      "internal": "prospect",
+      "name": "Arrivals",
+      "minLevels": 12,
+      "palette": "bright"
+    },
+    {
+      "id": "crossroads",
+      "internal": "studying",
+      "name": "Crossroads",
+      "minLevels": 14,
+      "palette": "sunrise"
+    },
+    {
+      "id": "lantern",
+      "internal": "convinced",
+      "name": "Lantern Line",
+      "minLevels": 16,
+      "palette": "lantern"
+    },
+    {
+      "id": "bridge",
+      "internal": "committed",
+      "name": "Bridge Line",
+      "minLevels": 12,
+      "palette": "water"
+    },
+    {
+      "id": "home",
+      "internal": "baptized",
+      "name": "Home Station",
+      "minLevels": 0,
+      "palette": "gold",
+      "handoff": {
+        "app": "Keepers of the Kingdom",
+        "storeUrl": "TBD"
+      }
+    }
+  ]
+}

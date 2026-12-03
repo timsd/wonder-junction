@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+// Automated Google Play Store AAB Uploader for Wonder Junction (Android Publisher API v3).
+// Adapted from alive-ng-app's Play Store release script.
+// Usage: node scripts/upload_play_store_release.mjs [internal|alpha|beta|production] [--check]
+
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+if (fs.existsSync('.env')) {
+  for (const raw of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq > 0) {
+      const k = line.slice(0, eq).trim();
+      const v = line.slice(eq + 1).trim();
+      if (!process.env[k]) process.env[k] = v;
+    }
+  }
+}
+
+const PACKAGE_NAME = process.env.ANDROID_PACKAGE_NAME || 'com.alive.wonderjunction';
+const TRACK = (process.argv[2] && !process.argv[2].startsWith('--'))
+  ? process.argv[2]
+  : (process.env.PLAY_STORE_TRACK || 'beta');
+const CHECK_ONLY = process.argv.includes('--check');
+const UPDATE_LISTING_ONLY = process.argv.includes('--update-listing');
+const AAB_PATH = path.resolve(
+  process.env.ANDROID_AAB_PATH || 'build/app/outputs/bundle/release/app-release.aab',
+);
+
+function getVersionName() {
+  try {
+    const content = fs.readFileSync('pubspec.yaml', 'utf8');
+    const match = content.match(/^version:\s*([^\s+]+)/m);
+    return match ? match[1] : '1.0.0';
+  } catch {
+    return '1.0.0';
+  }
+}
+
+function loadServiceAccount() {
+  if (process.env.PLAY_STORE_SERVICE_ACCOUNT_JSON) {
+    return JSON.parse(process.env.PLAY_STORE_SERVICE_ACCOUNT_JSON);
+  }
+  const candidates = [
+    process.env.PLAY_STORE_SERVICE_ACCOUNT_PATH,
+    'android/play-store-service-account.json',
+    '../alive-ng-app/android/play-store-service-account.json',
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    const resolved = path.resolve(candidate);
+    if (fs.existsSync(resolved)) {
+      return JSON.parse(fs.readFileSync(resolved, 'utf8'));
+    }
+  }
+  throw new Error(
+    'Play Store service account JSON not found. Place it at android/play-store-service-account.json or set PLAY_STORE_SERVICE_ACCOUNT_PATH.',
+  );
+}
+
+async function getAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+  const claim = Buffer.from(
+    JSON.stringify({
+      iss: sa.client_email,
+      scope: 'https://www.googleapis.com/auth/androidpublisher',
+      aud: sa.token_uri || 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    }),
+  ).toString('base64url');
+
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(`${header}.${claim}`);
+  const signature = signer.sign(sa.private_key, 'base64url');
+
+  const res = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${header}.${claim}.${signature}`,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`OAuth token request failed: ${res.status} ${await res.text()}`);
+  }
+  return (await res.json()).access_token;
+}
+
+async function main() {
+    if (!CHECK_ONLY && !UPDATE_LISTING_ONLY && !fs.existsSync(AAB_PATH)) {
+      throw new Error(`AAB not found at ${AAB_PATH}. Run "node scripts/build_release.mjs appbundle" first.`);
+    }
+
+    const sa = loadServiceAccount();
+    console.log(`Authenticating with Google Play API as ${sa.client_email}...`);
+    const token = await getAccessToken(sa);
+    const baseUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}`;
+    const uploadUrl = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PACKAGE_NAME}`;
+
+    const editRes = await fetch(`${baseUrl}/edits`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    if (!editRes.ok) {
+      throw new Error(`Failed to create Play edit for ${PACKAGE_NAME}: ${editRes.status} ${await editRes.text()}`);
+    }
+    const { id: editId } = await editRes.json();
+    console.log(`Edit opened: ${editId}`);
+
+    if (UPDATE_LISTING_ONLY) {
+      const detailsRes = await fetch(`${baseUrl}/edits/${editId}/details`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          defaultLanguage: 'en-US',
+          contactEmail: 'app@alivenigeria.org',
+          contactWebsite: 'https://alivenigeria.org',
+        }),
+      });
+      if (!detailsRes.ok) {
+        throw new Error(`Failed updating app details: ${detailsRes.status} ${await detailsRes.text()}`);
+      }
+
+      const listingPayload = {
+        language: 'en-US',
+        title: 'Wonder Junction',
+        shortDescription:
+          'Where everyday struggles meet wisdom. Calm puzzles to pause & find your way.',
+        fullDescription:
+          `Wonder Junction is a calm, thoughtful puzzle game designed by ALIVE-NG — puzzles that bring peace today and deeper understanding over time.\n\n` +
+          `THREE CALM PUZZLE MODES\n` +
+          `• Path Matching: Connect thoughts, habits, and steps along a peaceful route\n` +
+          `• Word Assembly: Rebuild meaningful reflections one word at a time\n` +
+          `• Everyday Choice Scenarios: Respond with patience, honesty, and care across real-life situations\n\n` +
+          `PROGRESSIVE STATION JOURNEY\n` +
+          `• Begin with the 6-scene First Journey to shape puzzle topics around what matters most to you\n` +
+          `• Play 20 handcrafted levels in Arrivals and unlock new station lines — Crossroads, Lantern Line, Bridge Line, and Home Station — as you reflect and grow\n` +
+          `• No countdown pressure, no harsh timers, and no shaming screens — skip a puzzle or ask for a gentle hint anytime\n\n` +
+          `DAILY RHYTHM & ACCESSIBILITY\n` +
+          `• Check in with short daily puzzles and build gentle streaks protected by grace days\n` +
+          `• Expand optional "Think about it" prompts and "Tell me more" notes at your own pace\n` +
+          `• Toggle Quiet Mode (sound-free play) and Reduce Motion in Settings\n` +
+          `• Plays smoothly offline with no ads\n\n` +
+          `PRIVACY & CONTROL FIRST\n` +
+          `• Your progress stays on your device by default\n` +
+          `• Optional "Save Your Journey" cloud sync when you choose\n` +
+          `• Optional team connection or project support — nothing is ever shared without your explicit consent, and you can delete your data in one tap\n\n` +
+          `Designed by ALIVE-NG`,
+      };
+
+      const putListing = await fetch(`${baseUrl}/edits/${editId}/listings/en-US`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(listingPayload),
+      });
+      if (!putListing.ok) {
+        throw new Error(`Failed updating listing: ${putListing.status} ${await putListing.text()}`);
+      }
+
+      const commitRes = await fetch(`${baseUrl}/edits/${editId}:commit`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!commitRes.ok) {
+        throw new Error(`Failed committing listing edit: ${commitRes.status} ${await commitRes.text()}`);
+      }
+      console.log('Store listing & contact details updated and committed on Google Play!');
+      return;
+    }
+
+    if (CHECK_ONLY) {
+      const tracksRes = await fetch(`${baseUrl}/edits/${editId}/tracks`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      console.log('Tracks:', tracksRes.ok ? await tracksRes.text() : tracksRes.status);
+      await fetch(`${baseUrl}/edits/${editId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return;
+    }
+
+    const aabBuffer = fs.readFileSync(AAB_PATH);
+    console.log(`Uploading ${AAB_PATH} (${(aabBuffer.length / 1024 / 1024).toFixed(2)} MB)...`);
+    const bundleRes = await fetch(`${uploadUrl}/edits/${editId}/bundles?uploadType=media`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
+      body: aabBuffer,
+    });
+    if (!bundleRes.ok) {
+      throw new Error(`Bundle upload failed: ${bundleRes.status} ${await bundleRes.text()}`);
+    }
+    const { versionCode } = await bundleRes.json();
+    const versionName = getVersionName();
+
+    const trackRes = await fetch(`${baseUrl}/edits/${editId}/tracks/${TRACK}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        track: TRACK,
+        releases: [
+          {
+            name: `${versionCode} (${versionName})`,
+            versionCodes: [String(versionCode)],
+            status: 'completed',
+            releaseNotes: [
+              {
+                language: 'en-US',
+                text:
+                  `Wonder Junction v${versionName}:\n` +
+                  `• Calm path, word assembly, and scenario puzzles designed by ALIVE-NG.\n` +
+                  `• Progressive themed stations with daily wisdom and grace-day streaks.\n` +
+                  `• Optional offline cloud sync and consent-first team connection.`,
+              },
+            ],
+          },
+        ],
+      }),
+    });
+    if (!trackRes.ok) {
+      throw new Error(`Track update '${TRACK}' failed: ${trackRes.status} ${await trackRes.text()}`);
+    }
+
+    const commitRes = await fetch(`${baseUrl}/edits/${editId}:commit`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!commitRes.ok) {
+      throw new Error(`Commit edit failed: ${commitRes.status} ${await commitRes.text()}`);
+    }
+    console.log(`Published versionCode ${versionCode} (${versionName}) to '${TRACK}' track.`);
+  }
+
+  main().catch((err) => {
+    console.error('Play Store Upload Error:', err.message);
+    process.exit(1);
+  });

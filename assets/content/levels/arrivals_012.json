@@ -1,0 +1,52 @@
+{
+  "id": "arr-012",
+  "stage": "arrivals",
+  "title": "Watering Another Garden",
+  "theme": "generosity_joy",
+  "interestTags": [
+    "growth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "He",
+        "who",
+        "waters",
+        "will",
+        "also",
+        "be",
+        "watered",
+        "himself"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Scarcity tells us to hoard. Generosity discovers a quieter secret.",
+  "reflection": {
+    "wisdomLine": "Kindness poured into another life refreshes the giver too.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Proverbs 11:25",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 11:25}}"
+    },
+    "thinkAboutIt": "What is one small, quiet way you can encourage someone today?",
+    "tellMeMore": {
+      "title": "The generosity paradox",
+      "body": "Across cultures and centuries, people notice that open hands bring deeper contentment than tightly clenched ones."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

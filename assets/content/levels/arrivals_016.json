@@ -1,0 +1,53 @@
+{
+  "id": "arr-016",
+  "stage": "arrivals",
+  "title": "Walking Together",
+  "theme": "shared_road",
+  "interestTags": [
+    "growth",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "You have been carrying a difficult personal challenge alone for weeks.",
+      "choices": [
+        {
+          "text": "Reach out to one trusted friend or mentor and share honestly",
+          "outcome": "Shared weight is lighter, and someone steady can help lift you when you stumble.",
+          "wise": true
+        },
+        {
+          "text": "Keep smiling so nobody suspects anything is wrong",
+          "outcome": "Everything looks tidy outside, though carrying it solo wears you down.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "We were never built to walk steep roads by ourselves.",
+  "reflection": {
+    "wisdomLine": "Two walking together can lift each other when one stumbles.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Ecclesiastes 4:9-10",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Ecclesiastes 4:9-10}}"
+    },
+    "thinkAboutIt": "Who is one person you trust enough to be honest with this week?",
+    "tellMeMore": {
+      "title": "Why community matters",
+      "body": "Asking for help is not weakness; it is wise design—two travellers notice hazards one alone would miss."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "arr-014",
+  "stage": "arrivals",
+  "title": "Patient as the Dawn",
+  "theme": "patient_love",
+  "interestTags": [
+    "growth",
+    "forgiveness"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Love",
+        "suffers",
+        "long",
+        "and",
+        "is",
+        "kind"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Love is easier to sing about than to practice in slow traffic. Put these words together.",
+  "reflection": {
+    "wisdomLine": "Patience and kindness are the everyday clothes of real love.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "1 Corinthians 13:4",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 Corinthians 13:4}}"
+    },
+    "thinkAboutIt": "What helps you stay gentle when progress feels slow?",
+    "tellMeMore": {
+      "title": "Why patience first?",
+      "body": "In this classic description of love, patience is refusing to give up on people quickly, and kindness is acting for their good."
+    }
+  },
+  "durationSec": 120,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

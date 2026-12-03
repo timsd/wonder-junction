@@ -1,0 +1,59 @@
+{
+  "id": "arr-005",
+  "stage": "arrivals",
+  "title": "Three Simple Measures",
+  "theme": "justice_mercy_humility",
+  "interestTags": [
+    "honesty",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "variants": {
+    "meaning": {
+      "intro": "Strip away noise and status: what three qualities make a life unmistakably good?"
+    },
+    "church_familiar": {
+      "intro": "Before rituals or routine, look at the three clear steps that bring faith to life."
+    }
+  },
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Do",
+        "justly,",
+        "love",
+        "mercy,",
+        "and",
+        "walk",
+        "humbly"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "If a whole life could fit into three clear habits, what would they be?",
+  "reflection": {
+    "wisdomLine": "Fairness, kindness, and humility belong together.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Micah 6:8",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Micah 6:8}}"
+    },
+    "thinkAboutIt": "Which of the three—fairness, mercy, or humility—feels hardest this week?",
+    "tellMeMore": {
+      "title": "Why these three?",
+      "body": "Fairness without mercy grows cold; mercy without fairness loses ground; humility keeps both honest."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

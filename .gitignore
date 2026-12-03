@@ -1,0 +1,67 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+*.d
+*.stamp
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication & obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android build & signing secrets
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/key.properties
+/android/key.properties.*
+/android/local.properties
+/android/.kotlin/
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# Environment & service account secrets
+.env
+.env.local
+.env.*.local
+config/*.json
+**/service-account-*.json
+**/serviceAccountKey.json
+android/play-store-service-account.json
+
+# Archived local design/prototype artifacts (safe to delete)
+legacy/

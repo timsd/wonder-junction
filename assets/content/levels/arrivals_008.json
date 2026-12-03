@@ -1,0 +1,52 @@
+{
+  "id": "arr-008",
+  "stage": "arrivals",
+  "title": "Shelter in the Storm",
+  "theme": "refuge_in_trouble",
+  "interestTags": [
+    "suffering",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "A",
+        "very",
+        "present",
+        "help",
+        "in",
+        "times",
+        "of",
+        "trouble"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "When trouble arrives uninvited, what kind of shelter holds steady?",
+  "reflection": {
+    "wisdomLine": "Real refuge is not far away in a crisis; it meets us right inside it.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 46:1",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 46:1}}"
+    },
+    "thinkAboutIt": "What helps you stay grounded when unexpected news shakes your plans?",
+    "tellMeMore": {
+      "title": "A present help",
+      "body": "The word \"present\" carries the sense of being easily found and ready right beside you, not distant or indifferent."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

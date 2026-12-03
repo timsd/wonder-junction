@@ -1,0 +1,87 @@
+{
+  "id": "arr-001",
+  "stage": "arrivals",
+  "title": "Setting Worry Down",
+  "theme": "peace_in_worry",
+  "interestTags": [
+    "growth",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "variants": {
+    "meaning": {
+      "intro": "When thoughts spin late at night, naming what weighs on you helps clear the air.",
+      "wisdomLine": "Peace begins when we admit what we cannot carry alone."
+    },
+    "god_curious": {
+      "intro": "On heavy nights, turning our worries into an honest prayer changes the room.",
+      "wisdomLine": "Handing tomorrow to the One who holds it leaves room for peace tonight."
+    }
+  },
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Worry",
+          "matchSlot": "calm"
+        },
+        {
+          "label": "Tired",
+          "matchSlot": "rest"
+        },
+        {
+          "label": "Alone",
+          "matchSlot": "company"
+        },
+        {
+          "label": "Afraid",
+          "matchSlot": "courage"
+        }
+      ],
+      "slots": [
+        {
+          "id": "calm",
+          "label": "Calm"
+        },
+        {
+          "id": "rest",
+          "label": "Rest"
+        },
+        {
+          "id": "company",
+          "label": "Company"
+        },
+        {
+          "id": "courage",
+          "label": "Courage"
+        }
+      ]
+    }
+  },
+  "intro": "Some nights, the heart is loud. Help each traveller find their resting place.",
+  "reflection": {
+    "wisdomLine": "Peace is easier to find when we stop carrying everything alone.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Philippians 4:6-7",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Philippians 4:6-7}}"
+    },
+    "thinkAboutIt": "What is one worry you could set down before you sleep tonight?",
+    "tellMeMore": {
+      "title": "Why does this help?",
+      "body": "Naming a worry makes it smaller. Turning anxiety into honest gratitude and prayer guards the mind like a calm watchman at the gate."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

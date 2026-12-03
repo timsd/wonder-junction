@@ -1,0 +1,58 @@
+{
+  "id": "arr-006",
+  "stage": "arrivals",
+  "title": "Beyond Our Own View",
+  "theme": "trust_beyond_sight",
+  "interestTags": [
+    "truth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "You face a fork in the road where neither option gives you total certainty.",
+      "choices": [
+        {
+          "text": "Pause, ask for wisdom, and take the honest step in front of you",
+          "outcome": "You do not need to see ten miles ahead to take one clear, faithful step.",
+          "wise": true
+        },
+        {
+          "text": "Freeze until every risk disappears",
+          "outcome": "Waiting for zero risk often keeps us standing still while life moves.",
+          "wise": false
+        },
+        {
+          "text": "Rush blindly just to get it over with",
+          "outcome": "Speed settles the discomfort for a moment, though clarity still waits.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "None of us can see around every corner. How do we walk well anyway?",
+  "reflection": {
+    "wisdomLine": "Wisdom grows when we admit our view is partial and stay open to guidance.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Proverbs 3:5-6",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 3:5-6}}"
+    },
+    "thinkAboutIt": "Where are you trying to force certainty instead of taking the next right step?",
+    "tellMeMore": {
+      "title": "What does leaning not on our own understanding mean?",
+      "body": "It does not mean turning off your mind; it means recognizing that human foresight is limited and inviting higher wisdom to straighten the path."
+    }
+  },
+  "durationSec": 155,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

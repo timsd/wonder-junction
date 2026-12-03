@@ -1,0 +1,218 @@
+{
+  "notice": "A few quick moments to shape a journey that fits you. Your choices stay on your device unless you decide otherwise.",
+  "privacyTitle": "How your choices are used",
+  "privacyBody": "Your answers simply choose which stories and puzzles come first so your journey feels natural. Nothing is shared off your device unless you later choose to create an account or ask someone to reach out. You can change your path or delete your data any time in Settings.",
+  "scenes": [
+    {
+      "id": "broken_promise",
+      "number": 1,
+      "type": "choice",
+      "title": "The Broken Promise",
+      "prompt": "A close friend breaks a promise that cost you something. Tonight you…",
+      "options": [
+        {
+          "id": "forgive",
+          "text": "Let it go and forgive them",
+          "deltas": { "o": 1, "tag": "forgiveness" }
+        },
+        {
+          "id": "talk_honestly",
+          "text": "Talk it out honestly",
+          "deltas": { "o": 1, "tag": "honesty" }
+        },
+        {
+          "id": "step_back",
+          "text": "Step back from the friendship",
+          "deltas": { "k": 0 }
+        },
+        {
+          "id": "pay_back",
+          "text": "Make sure they feel what you felt",
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "id": "sort_lanterns",
+      "number": 2,
+      "type": "sort_baskets",
+      "title": "Sort the Lanterns",
+      "prompt": "Place each lantern in the basket where it belongs most to you.",
+      "baskets": [
+        {
+          "id": "mine",
+          "label": "Mine",
+          "hint": "Things I hold for myself",
+          "deltas": { "k": 0.5 }
+        },
+        {
+          "id": "ours",
+          "label": "Ours",
+          "hint": "Things we share together",
+          "deltas": { "o": 0.5 }
+        },
+        {
+          "id": "beyond_us",
+          "label": "Beyond us",
+          "hint": "Gifts larger than ourselves",
+          "deltas": { "t": 1 },
+          "maxCount": 5
+        }
+      ],
+      "items": [
+        { "id": "conscience", "label": "A clear conscience" },
+        { "id": "friends", "label": "Good friends" },
+        { "id": "forgiven", "label": "Knowing I'm forgiven" },
+        { "id": "plan", "label": "A plan for tomorrow" },
+        { "id": "loved", "label": "Being loved no matter what" }
+      ]
+    },
+    {
+      "id": "midnight_hour",
+      "number": 3,
+      "type": "choice",
+      "title": "The Midnight Hour",
+      "prompt": "It's midnight. Today was heavy. You can't sleep. What helps most?",
+      "options": [
+        {
+          "id": "pray_own_words",
+          "text": "Say it all out loud to God in my own words",
+          "deltas": { "t": 2, "p": 2 }
+        },
+        {
+          "id": "pray_by_heart",
+          "text": "Say a prayer I know by heart",
+          "deltas": { "t": 2, "p": 2 }
+        },
+        {
+          "id": "write_down",
+          "text": "Write it down",
+          "deltas": { "o": 1 }
+        },
+        {
+          "id": "call_friend",
+          "text": "Call a friend",
+          "deltas": { "o": 0.5 }
+        },
+        {
+          "id": "think_through",
+          "text": "Think it through until it makes sense",
+          "deltas": { "k": 1 }
+        },
+        {
+          "id": "scroll_sleep",
+          "text": "Scroll until I fall asleep",
+          "deltas": {}
+        }
+      ]
+    },
+    {
+      "id": "found_wallet",
+      "number": 4,
+      "type": "choice",
+      "title": "The Found Wallet",
+      "prompt": "You find a full wallet. Nobody saw. You…",
+      "options": [
+        {
+          "id": "right_thing",
+          "text": "Return it, because it is the right thing",
+          "deltas": { "o": 0.5, "tag": "honesty" }
+        },
+        {
+          "id": "god_sees",
+          "text": "Return it, because God sees everything",
+          "deltas": { "t": 2, "p": 1 }
+        },
+        {
+          "id": "want_same",
+          "text": "Return it, because I'd want the same",
+          "deltas": { "o": 0.5 }
+        },
+        {
+          "id": "keep_it",
+          "text": "Keep it",
+          "deltas": { "tag": "honesty" }
+        }
+      ]
+    },
+    {
+      "id": "bridge_questions",
+      "number": 5,
+      "type": "pick_stones",
+      "title": "The Bridge of Questions",
+      "prompt": "Pick up to two stones to place on the bridge.",
+      "maxSelect": 2,
+      "items": [
+        {
+          "id": "suffering",
+          "label": "Why do good people suffer?",
+          "deltas": { "tag": "suffering" }
+        },
+        {
+          "id": "god",
+          "label": "Is there really a God?",
+          "deltas": { "k": 0.5, "tag": "god" }
+        },
+        {
+          "id": "afterlife",
+          "label": "What happens after we die?",
+          "deltas": { "tag": "afterlife" }
+        },
+        {
+          "id": "growth",
+          "label": "How can I become a better person?",
+          "deltas": { "tag": "growth" }
+        },
+        {
+          "id": "truth",
+          "label": "How do I know what is true?",
+          "deltas": { "tag": "truth" }
+        }
+      ]
+    },
+    {
+      "id": "old_book",
+      "number": 6,
+      "type": "choice",
+      "title": "The Old Book",
+      "prompt": "Someone hands you a worn old book of wisdom and says, 'This changed my life.' You…",
+      "options": [
+        {
+          "id": "read_often",
+          "text": "Say 'I know this book, I read it often'",
+          "deltas": { "b": 3, "p": 1, "t": 1 }
+        },
+        {
+          "id": "heard_of_it",
+          "text": "Say 'I've heard of it but haven't read much'",
+          "deltas": { "b": 1 }
+        },
+        {
+          "id": "open_curiosity",
+          "text": "Open it with curiosity",
+          "deltas": { "o": 2 }
+        },
+        {
+          "id": "ask_meaning",
+          "text": "Ask what it means to them",
+          "deltas": { "o": 1 }
+        },
+        {
+          "id": "hand_back",
+          "text": "Politely hand it back",
+          "deltas": { "k": 1, "o": -1 }
+        }
+      ]
+    }
+  ],
+  "interestTeasers": {
+    "forgiveness": "Your first stops explore letting go and finding peace after hurt.",
+    "honesty": "Your first stops explore trust, integrity, and quiet peace of mind.",
+    "suffering": "Your first stops explore carrying heavy questions with honesty and hope.",
+    "god": "Your first stops explore wonder, evidence, and what lies beyond what we see.",
+    "afterlife": "Your first stops explore hope, meaning, and what lasts.",
+    "growth": "Your first stops explore steady habits that shape a kinder life.",
+    "truth": "Your first stops explore testing ideas calmly and finding solid ground.",
+    "default": "Your first stops begin on common ground with calm puzzles and quiet reflection."
+  }
+}

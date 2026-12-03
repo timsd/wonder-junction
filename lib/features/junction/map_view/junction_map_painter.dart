@@ -1,0 +1,363 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../app/theme.dart';
+import '../stage_progress/stage_config.dart';
+
+/// Custom-painted Junction path with lit branches, station nodes, Guide figure,
+/// and place-growth props (lamps, benches, trees, village) per `visual-style.md` §3.
+class JunctionMapPainter extends CustomPainter {
+  JunctionMapPainter({
+    required this.stages,
+    required this.unlockedStageIds,
+    required this.selectedStageId,
+    required this.activeStageId,
+    required this.growthCount,
+  });
+
+  final List<StageConfig> stages;
+  final Set<String> unlockedStageIds;
+  final String selectedStageId;
+  final String activeStageId;
+  final int growthCount;
+
+  /// Normalized (0..1) station node anchors matching the Junction geometry.
+  static List<Offset> nodeOffsets(Size size, int count) {
+    final w = size.width;
+    final h = size.height;
+    final anchors = <Offset>[
+      Offset(w * 0.28, h * 0.80), // Arrivals (left incoming branch)
+      Offset(w * 0.64, h * 0.65), // Crossroads (junction merge)
+      Offset(w * 0.42, h * 0.48), // Lantern Line (trunk bend)
+      Offset(w * 0.58, h * 0.31), // Bridge Line (upper crossing)
+      Offset(w * 0.50, h * 0.14), // Home Station (below sparkle)
+    ];
+    if (count <= anchors.length) {
+      return anchors.sublist(0, count);
+    }
+    return anchors;
+  }
+
+  /// Hit-tests tap [position] against rendered station nodes.
+  static int? hitTestNode(Size size, int count, Offset position) {
+    final nodes = nodeOffsets(size, count);
+    for (var i = 0; i < nodes.length; i++) {
+      if ((nodes[i] - position).distance <= 32.0) {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final nodes = nodeOffsets(size, stages.length);
+
+    // Feeder branches converging toward Crossroads.
+    final leftBranch = Path()
+      ..moveTo(w * 0.10, h * 0.96)
+      ..quadraticBezierTo(w * 0.18, h * 0.85, nodes[0].dx, nodes[0].dy)
+      ..quadraticBezierTo(w * 0.45, h * 0.76, w * 0.50, h * 0.69);
+
+    final rightBranch = Path()
+      ..moveTo(w * 0.90, h * 0.96)
+      ..quadraticBezierTo(w * 0.72, h * 0.80, w * 0.50, h * 0.69);
+
+    final unlitRoad = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 18
+      ..color = WjColors.path.withValues(alpha: 0.28);
+
+    final litRoad = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 20
+      ..color = WjColors.path;
+
+    final shadowRoad = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 22
+      ..color = WjColors.figureDarkOutline.withValues(alpha: 0.18);
+
+    // Draw base branches (left is always lit with Arrivals; right stays soft path).
+    canvas.drawPath(leftBranch.shift(const Offset(3, 5)), shadowRoad);
+    canvas.drawPath(rightBranch, unlitRoad);
+    canvas.drawPath(leftBranch, litRoad);
+
+    // Draw trunk segments between consecutive stations.
+    if (nodes.length >= 2) {
+      // Connect merge point to Crossroads, then each subsequent station.
+      _drawSegment(
+        canvas,
+        Offset(w * 0.50, h * 0.69),
+        nodes[1],
+        unlockedStageIds.contains(stages[1].id),
+        litRoad,
+        unlitRoad,
+        shadowRoad,
+      );
+      for (var i = 1; i < nodes.length - 1; i++) {
+        final nextUnlocked = unlockedStageIds.contains(stages[i + 1].id);
+        _drawSegment(
+          canvas,
+          nodes[i],
+          nodes[i + 1],
+          nextUnlocked,
+          litRoad,
+          unlitRoad,
+          shadowRoad,
+        );
+      }
+    }
+
+    // Centerline dots on lit paths.
+    final dotPaint = Paint()..color = WjColors.pathDot.withValues(alpha: 0.78);
+    for (final pt in [
+      Offset(w * 0.19, h * 0.88),
+      Offset(w * 0.39, h * 0.75),
+      if (nodes.length > 2 && unlockedStageIds.contains(stages[2].id))
+        Offset.lerp(nodes[1], nodes[2], 0.5)!,
+      if (nodes.length > 3 && unlockedStageIds.contains(stages[3].id))
+        Offset.lerp(nodes[2], nodes[3], 0.5)!,
+      if (nodes.length > 4 && unlockedStageIds.contains(stages[4].id))
+        Offset.lerp(nodes[3], nodes[4], 0.5)!,
+    ]) {
+      canvas.drawCircle(pt, 2.8, dotPaint);
+    }
+
+    // Place-growth props beside the path (trees, lamp, bench, village).
+    _drawGrowthProps(canvas, size);
+
+    // Sparkle above Home Station.
+    final sparkCenter = Offset(w * 0.50, h * 0.055);
+    canvas.drawCircle(
+      sparkCenter,
+      26,
+      Paint()..color = WjColors.bgGlow.withValues(alpha: 0.42),
+    );
+    canvas.drawPath(
+      _starPath(sparkCenter.dx, sparkCenter.dy, 15),
+      Paint()..color = WjColors.accentWarm,
+    );
+
+    // Draw station nodes & Guide figure.
+    for (var i = 0; i < nodes.length; i++) {
+      final stage = stages[i];
+      final pos = nodes[i];
+      final unlocked = unlockedStageIds.contains(stage.id);
+      final selected = stage.id == selectedStageId;
+      final isActive = stage.id == activeStageId;
+
+      if (selected) {
+        canvas.drawCircle(
+          pos,
+          24,
+          Paint()..color = Colors.white.withValues(alpha: 0.36),
+        );
+      }
+
+      final radius = selected ? 17.0 : 14.0;
+      canvas.drawCircle(
+        pos,
+        radius,
+        Paint()
+          ..color = unlocked ? stage.palette.nodeAccent : WjColors.figureDark,
+      );
+      canvas.drawCircle(
+        pos,
+        radius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = selected ? 3.2 : 2.4
+          ..color = unlocked
+              ? WjColors.figureLightOutline
+              : WjColors.figureDarkOutline,
+      );
+
+      if (isActive) {
+        _drawGuide(canvas, Offset(pos.dx + 22, pos.dy + 12));
+      }
+    }
+  }
+
+  void _drawSegment(
+    Canvas canvas,
+    Offset a,
+    Offset b,
+    bool lit,
+    Paint litRoad,
+    Paint unlitRoad,
+    Paint shadowRoad,
+  ) {
+    final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+    final ctrl = Offset(mid.dx + (a.dx < b.dx ? -18 : 18), mid.dy);
+    final p = Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
+    if (lit) {
+      canvas.drawPath(p.shift(const Offset(3, 5)), shadowRoad);
+      canvas.drawPath(p, litRoad);
+    } else {
+      canvas.drawPath(p, unlitRoad);
+    }
+  }
+
+  void _drawGrowthProps(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Gentle trees always frame the station quietly; more items grow with play.
+    _drawTree(canvas, Offset(w * 0.14, h * 0.66), 0.9);
+    if (growthCount >= 1) {
+      _drawLampPost(canvas, Offset(w * 0.40, h * 0.85));
+    }
+    if (growthCount >= 3) {
+      _drawBench(canvas, Offset(w * 0.78, h * 0.76));
+    }
+    if (growthCount >= 6) {
+      _drawTree(canvas, Offset(w * 0.84, h * 0.56), 1.0);
+    }
+    if (growthCount >= 10) {
+      _drawLampPost(canvas, Offset(w * 0.24, h * 0.48));
+    }
+    if (growthCount >= 14) {
+      _drawTree(canvas, Offset(w * 0.76, h * 0.36), 0.85);
+    }
+    if (growthCount >= 18) {
+      _drawCottage(canvas, Offset(w * 0.26, h * 0.22));
+    }
+  }
+
+  void _drawTree(Canvas canvas, Offset base, double scale) {
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.scale(scale);
+    canvas.drawLine(
+      Offset.zero,
+      const Offset(0, -14),
+      Paint()
+        ..color = WjColors.figureDarkOutline
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      const Offset(0, -22),
+      11,
+      Paint()..color = WjColors.pathDot,
+    );
+    canvas.drawCircle(
+      const Offset(0, -22),
+      11,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = WjColors.figureLightOutline,
+    );
+    canvas.restore();
+  }
+
+  void _drawLampPost(Canvas canvas, Offset base) {
+    canvas.drawLine(
+      base,
+      Offset(base.dx, base.dy - 24),
+      Paint()
+        ..color = WjColors.figureDarkOutline
+        ..strokeWidth = 2.6
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      Offset(base.dx, base.dy - 26),
+      8,
+      Paint()..color = WjColors.accentWarm.withValues(alpha: 0.45),
+    );
+    canvas.drawCircle(
+      Offset(base.dx, base.dy - 26),
+      4.5,
+      Paint()..color = WjColors.accentWarm,
+    );
+  }
+
+  void _drawBench(Canvas canvas, Offset center) {
+    final benchPaint = Paint()
+      ..color = WjColors.path
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(center.dx - 11, center.dy),
+      Offset(center.dx + 11, center.dy),
+      benchPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx - 8, center.dy),
+      Offset(center.dx - 8, center.dy + 6),
+      benchPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx + 8, center.dy),
+      Offset(center.dx + 8, center.dy + 6),
+      benchPaint,
+    );
+  }
+
+  void _drawCottage(Canvas canvas, Offset center) {
+    final roof = Path()
+      ..moveTo(center.dx - 14, center.dy)
+      ..lineTo(center.dx, center.dy - 12)
+      ..lineTo(center.dx + 14, center.dy)
+      ..close();
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(center.dx, center.dy + 7), width: 22, height: 14),
+      Paint()..color = WjColors.path,
+    );
+    canvas.drawPath(roof, Paint()..color = WjColors.accentWarm);
+  }
+
+  void _drawGuide(Canvas canvas, Offset feet) {
+    final fill = Paint()..color = WjColors.figureLight;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..color = WjColors.figureLightOutline;
+    canvas.save();
+    canvas.translate(feet.dx, feet.dy);
+    canvas.scale(0.68);
+    final body = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-11, -25, 22, 25),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(body, fill);
+    canvas.drawRRect(body, stroke);
+    canvas.drawCircle(const Offset(0, -35), 9.6, fill);
+    canvas.drawCircle(const Offset(0, -35), 9.6, stroke);
+    canvas.restore();
+  }
+
+  Path _starPath(double cx, double cy, double r) {
+    final p = Path();
+    for (var k = 0; k < 8; k++) {
+      final a = math.pi / 4 * k - math.pi / 2;
+      final rr = k.isEven ? r : r * 0.24;
+      final x = cx + rr * math.cos(a);
+      final y = cy + rr * math.sin(a);
+      if (k == 0) {
+        p.moveTo(x, y);
+      } else {
+        p.lineTo(x, y);
+      }
+    }
+    return p..close();
+  }
+
+  @override
+  bool shouldRepaint(covariant JunctionMapPainter old) {
+    return old.selectedStageId != selectedStageId ||
+        old.activeStageId != activeStageId ||
+        old.growthCount != growthCount ||
+        old.unlockedStageIds.length != unlockedStageIds.length;
+  }
+}

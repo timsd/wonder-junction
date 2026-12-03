@@ -1,0 +1,130 @@
+{
+  "projectId": "6b104efb0033b98989e2",
+  "projectName": "wonder-junction",
+  "endpoint": "https://api.alivenigeria.org/v1",
+  "settings": {
+    "services": {
+      "account": true,
+      "databases": true,
+      "functions": true,
+      "messaging": true
+    },
+    "auth": {
+      "methods": {
+        "anonymous": true,
+        "email-otp": true,
+        "magic-url": true,
+        "email-password": true
+      }
+    }
+  },
+  "databases": [
+    {
+      "$id": "wonder_junction_db",
+      "name": "Wonder Junction DB"
+    }
+  ],
+  "collections": [
+    {
+      "$id": "player_profiles",
+      "$permissions": [
+        "create(\"users\")"
+      ],
+      "databaseId": "wonder_junction_db",
+      "name": "Player Profiles (Opt-in Sync)",
+      "documentSecurity": true,
+      "attributes": [
+        { "key": "userId", "type": "string", "size": 64, "required": true },
+        { "key": "stageId", "type": "string", "size": 32, "required": true },
+        { "key": "unlockedStages", "type": "string", "size": 256, "required": true },
+        { "key": "levelsPlayedJson", "type": "string", "size": 4096, "required": true },
+        { "key": "streakJson", "type": "string", "size": 512, "required": true },
+        { "key": "syncConsentAt", "type": "string", "size": 64, "required": true },
+        { "key": "updatedAt", "type": "string", "size": 64, "required": true }
+      ]
+    },
+    {
+      "$id": "followup_requests",
+      "$permissions": [
+        "create(\"users\")"
+      ],
+      "databaseId": "wonder_junction_db",
+      "name": "Follow-up Requests",
+      "documentSecurity": true,
+      "attributes": [
+        { "key": "createdAt", "type": "string", "size": 64, "required": true },
+        { "key": "consentAt", "type": "string", "size": 64, "required": true },
+        { "key": "consentTextVersion", "type": "string", "size": 32, "required": true },
+        { "key": "firstName", "type": "string", "size": 120, "required": false },
+        { "key": "email", "type": "string", "size": 254, "required": false },
+        { "key": "phone", "type": "string", "size": 48, "required": false },
+        { "key": "country", "type": "string", "size": 80, "required": true },
+        { "key": "city", "type": "string", "size": 120, "required": false },
+        { "key": "language", "type": "string", "size": 40, "required": true },
+        { "key": "preferredContact", "type": "string", "size": 32, "required": true },
+        { "key": "option", "type": "string", "size": 32, "required": true },
+        { "key": "note", "type": "string", "size": 1000, "required": false },
+        { "key": "appVersion", "type": "string", "size": 32, "required": true },
+        { "key": "stageId", "type": "string", "size": 32, "required": true },
+        { "key": "status", "type": "string", "size": 32, "required": true },
+        { "key": "userId", "type": "string", "size": 64, "required": false },
+        { "key": "updatedAt", "type": "string", "size": 64, "required": true }
+      ]
+    },
+    {
+      "$id": "donations",
+      "$permissions": [
+        "create(\"users\")"
+      ],
+      "databaseId": "wonder_junction_db",
+      "name": "Water Gift Donations",
+      "documentSecurity": true,
+      "attributes": [
+        { "key": "reference", "type": "string", "size": 64, "required": true },
+        { "key": "userId", "type": "string", "size": 64, "required": false },
+        { "key": "tierId", "type": "string", "size": 32, "required": true },
+        { "key": "label", "type": "string", "size": 120, "required": true },
+        { "key": "amountNgn", "type": "integer", "required": true },
+        { "key": "currency", "type": "string", "size": 8, "required": true },
+        { "key": "email", "type": "string", "size": 254, "required": false },
+        { "key": "status", "type": "string", "size": 32, "required": true },
+        { "key": "receiptSender", "type": "string", "size": 160, "required": false },
+        { "key": "createdAt", "type": "string", "size": 64, "required": true },
+        { "key": "updatedAt", "type": "string", "size": 64, "required": true }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "$id": "followup_alert",
+      "name": "followupAlert",
+      "runtime": "node-20.0",
+      "path": "appwrite_functions/followupAlert",
+      "entrypoint": "src/main.js",
+      "execute": [
+        "users"
+      ],
+      "enabled": true,
+      "logging": true,
+      "events": [],
+      "schedule": "",
+      "timeout": 30,
+      "commands": "npm install",
+      "scopes": [
+        "databases.read",
+        "databases.write",
+        "tables.read",
+        "tables.write",
+        "rows.read",
+        "rows.write",
+        "documents.read",
+        "documents.write",
+        "topics.read",
+        "targets.read",
+        "messages.read",
+        "messages.write",
+        "users.read"
+      ]
+    }
+  ]
+}

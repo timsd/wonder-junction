@@ -1,0 +1,52 @@
+{
+  "id": "arr-002",
+  "stage": "arrivals",
+  "title": "A Place to Set the Load",
+  "theme": "rest_for_weary",
+  "interestTags": [
+    "suffering",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Come",
+        "and",
+        "find",
+        "quiet",
+        "rest",
+        "for",
+        "your",
+        "soul"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Even strong people run out of strength. Put these words of rest in order.",
+  "reflection": {
+    "wisdomLine": "Rest is not laziness; it is how a tired heart heals.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Matthew 11:28",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 11:28}}"
+    },
+    "thinkAboutIt": "Where do you usually go when your mind and body feel worn thin?",
+    "tellMeMore": {
+      "title": "What kind of rest is this?",
+      "body": "This invitation was spoken to ordinary working people carrying heavy daily expectations, promising relief for the inner weight we carry."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

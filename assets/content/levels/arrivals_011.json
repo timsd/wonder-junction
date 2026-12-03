@@ -1,0 +1,69 @@
+{
+  "id": "arr-011",
+  "stage": "arrivals",
+  "title": "Laying Down the Debt",
+  "theme": "forgiveness_freedom",
+  "interestTags": [
+    "forgiveness",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Grudge",
+          "matchSlot": "release"
+        },
+        {
+          "label": "Hurt",
+          "matchSlot": "healing"
+        },
+        {
+          "label": "Pride",
+          "matchSlot": "grace"
+        }
+      ],
+      "slots": [
+        {
+          "id": "release",
+          "label": "Release"
+        },
+        {
+          "id": "healing",
+          "label": "Healing"
+        },
+        {
+          "id": "grace",
+          "label": "Grace"
+        }
+      ]
+    }
+  },
+  "intro": "Holding an old score tires the one who carries it most.",
+  "reflection": {
+    "wisdomLine": "Forgiving does not mean the hurt was small; it means you refuse to stay chained to it.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Colossians 3:13",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Colossians 3:13}}"
+    },
+    "thinkAboutIt": "Is there a small offense from this week you are ready to release?",
+    "tellMeMore": {
+      "title": "Why forgive?",
+      "body": "Forgiveness clears space inside us for peace, while wise boundaries can still protect our safety and honesty."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

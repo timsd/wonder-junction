@@ -1,0 +1,74 @@
+{
+  "id": "arr-015",
+  "stage": "arrivals",
+  "title": "Near the Brokenhearted",
+  "theme": "compassion_in_grief",
+  "interestTags": [
+    "suffering",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "variants": {
+    "meaning": {
+      "intro": "Grief can make the world feel distant. Guide these heavy feelings toward quiet care."
+    }
+  },
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Sorrow",
+          "matchSlot": "comfort"
+        },
+        {
+          "label": "Regret",
+          "matchSlot": "mercy"
+        },
+        {
+          "label": "Weary",
+          "matchSlot": "nearness"
+        }
+      ],
+      "slots": [
+        {
+          "id": "comfort",
+          "label": "Comfort"
+        },
+        {
+          "id": "mercy",
+          "label": "Mercy"
+        },
+        {
+          "id": "nearness",
+          "label": "Nearness"
+        }
+      ]
+    }
+  },
+  "intro": "When a heart breaks, loud answers fail—only nearness heals.",
+  "reflection": {
+    "wisdomLine": "You do not have to pretend to be strong to be worthy of care.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 34:18",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 34:18}}"
+    },
+    "thinkAboutIt": "What brings comfort without forcing false cheer when days are heavy?",
+    "tellMeMore": {
+      "title": "Honest sorrow",
+      "body": "Scripture never asks people to fake smiles in pain; it repeatedly promises closeness to those whose hearts are crushed."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

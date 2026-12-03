@@ -1,0 +1,69 @@
+{
+  "id": "arr-007",
+  "stage": "arrivals",
+  "title": "Beside Still Waters",
+  "theme": "gentle_guidance",
+  "interestTags": [
+    "god",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "sequence",
+      "figures": [
+        {
+          "label": "Rushed",
+          "matchSlot": "pause"
+        },
+        {
+          "label": "Thirsty",
+          "matchSlot": "water"
+        },
+        {
+          "label": "Lost",
+          "matchSlot": "path"
+        }
+      ],
+      "slots": [
+        {
+          "id": "pause",
+          "label": "Green Pasture"
+        },
+        {
+          "id": "water",
+          "label": "Still Water"
+        },
+        {
+          "id": "path",
+          "label": "Right Path"
+        }
+      ]
+    }
+  },
+  "intro": "Guide each traveller in order from hurry to calm.",
+  "reflection": {
+    "wisdomLine": "A good shepherd leads at a pace the flock can actually walk.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 23:1-2",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 23:1-2}}"
+    },
+    "thinkAboutIt": "What would slowing down by ten percent look like in your day?",
+    "tellMeMore": {
+      "title": "Why still waters?",
+      "body": "Sheep will not drink from rushing rapids. A careful shepherd finds calm pools so the flock can drink without fear."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

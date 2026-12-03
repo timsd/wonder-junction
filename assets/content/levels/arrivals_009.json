@@ -1,0 +1,69 @@
+{
+  "id": "arr-009",
+  "stage": "arrivals",
+  "title": "One Step of Light",
+  "theme": "lamp_to_feet",
+  "interestTags": [
+    "truth",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Darkness",
+          "matchSlot": "lamp"
+        },
+        {
+          "label": "Confusion",
+          "matchSlot": "clarity"
+        },
+        {
+          "label": "Stumble",
+          "matchSlot": "footing"
+        }
+      ],
+      "slots": [
+        {
+          "id": "lamp",
+          "label": "Lamp"
+        },
+        {
+          "id": "clarity",
+          "label": "Clarity"
+        },
+        {
+          "id": "footing",
+          "label": "Sure Step"
+        }
+      ]
+    }
+  },
+  "intro": "A handheld lantern does not light the whole city—just enough for your next step.",
+  "reflection": {
+    "wisdomLine": "Enough light for the next step is all a traveller needs to keep moving.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 119:105",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 119:105}}"
+    },
+    "thinkAboutIt": "What is the one clear step in front of you today?",
+    "tellMeMore": {
+      "title": "Why a foot-lamp?",
+      "body": "In ancient villages, small oil lamps held near the ankles lit just two or three paces ahead on rocky trails, teaching travellers to trust step by step."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

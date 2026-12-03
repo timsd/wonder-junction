@@ -1,0 +1,50 @@
+{
+  "id": "arr-017",
+  "stage": "arrivals",
+  "title": "Guarding the Spring",
+  "theme": "guard_your_heart",
+  "interestTags": [
+    "growth",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Keep",
+        "your",
+        "heart",
+        "with",
+        "all",
+        "diligence"
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Whatever fills our inner well eventually overflows into our words and choices.",
+  "reflection": {
+    "wisdomLine": "Clean springs feed steady rivers; guard what shapes your inner life.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Proverbs 4:23",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 4:23}}"
+    },
+    "thinkAboutIt": "What one habit lately leaves your heart calmer, and what leaves it drained?",
+    "tellMeMore": {
+      "title": "The wellspring",
+      "body": "In ancient imagery, the heart means your core thoughts, values, and desires—the control room of daily life."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

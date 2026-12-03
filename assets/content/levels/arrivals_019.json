@@ -1,0 +1,58 @@
+{
+  "id": "arr-019",
+  "stage": "arrivals",
+  "title": "Testing What Is True",
+  "theme": "truth_sets_free",
+  "interestTags": [
+    "truth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "variants": {
+    "meaning": {
+      "intro": "Good truth invites scrutiny rather than demanding blind noise."
+    }
+  },
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "You hear a bold claim online or from a crowd that stirs fear or anger right away.",
+      "choices": [
+        {
+          "text": "Slow down, check the facts calmly, and look for honest evidence",
+          "outcome": "Truth never minds careful questions—clarity sets your mind free from rumor.",
+          "wise": true
+        },
+        {
+          "text": "Share it immediately because everyone else is talking about it",
+          "outcome": "The buzz spreads fast, even when the facts remain shaky.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Honest questions are not the enemy of truth; they are how we recognize it.",
+  "reflection": {
+    "wisdomLine": "Truth welcomed with honesty brings freedom, not fear.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "John 8:32",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 8:32}}"
+    },
+    "thinkAboutIt": "What question about life or faith would you like to explore honestly without pressure?",
+    "tellMeMore": {
+      "title": "Why truth frees",
+      "body": "Living by illusions forces us to defend appearances; living in truth lets us breathe freely and grow."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

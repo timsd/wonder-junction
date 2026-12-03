@@ -1,0 +1,271 @@
+{
+  "devotionals": [
+    {
+      "id": "daily-01",
+      "stage": "daily",
+      "title": "New Every Morning",
+      "theme": "morning_mercy",
+      "interestTags": ["growth", "suffering"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "assembly",
+        "params": {
+          "words": ["His", "compassions", "fail", "not", "every", "morning"],
+          "shuffle": true,
+          "hintAfterMisses": 3
+        }
+      },
+      "intro": "Whatever yesterday held, today opens with fresh light.",
+      "reflection": {
+        "wisdomLine": "Mercy meets us at sunrise before we have earned a thing.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Lamentations 3:22-23",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Lamentations 3:22-23}}"
+        },
+        "thinkAboutIt": "What is one yesterday mistake you can leave behind this morning?",
+        "tellMeMore": {
+          "title": "Why morning mercy?",
+          "body": "Written during one of Jerusalem’s hardest seasons, these lines remind us that faithfulness does not run dry when our strength does."
+        }
+      },
+      "durationSec": 120,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-02",
+      "stage": "daily",
+      "title": "Lifting Your Eyes",
+      "theme": "help_from_above",
+      "interestTags": ["god", "suffering"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "path",
+        "params": {
+          "order": "free",
+          "figures": [
+            { "label": "Worn", "matchSlot": "strength" },
+            { "label": "Steep Climb", "matchSlot": "steadiness" },
+            { "label": "Uncertain", "matchSlot": "help" }
+          ],
+          "slots": [
+            { "id": "strength", "label": "Strength" },
+            { "id": "steadiness", "label": "Steadiness" },
+            { "id": "help", "label": "Help" }
+          ]
+        }
+      },
+      "intro": "When the road climbs upward, look higher than the hill in front of you.",
+      "reflection": {
+        "wisdomLine": "Our deepest help comes from the Maker of the whole horizon.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Psalm 121:1-2",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Psalm 121:1-2}}"
+        },
+        "thinkAboutIt": "What uphill part of today feels lighter when you remember you are helped?",
+        "tellMeMore": {
+          "title": "A traveller’s song",
+          "body": "Pilgrims sang this psalm while walking mountain trails to Jerusalem, reminding one another that the Maker keeps watch over every step."
+        }
+      },
+      "durationSec": 125,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-03",
+      "stage": "daily",
+      "title": "Makers of Peace",
+      "theme": "peacemakers",
+      "interestTags": ["honesty", "growth"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "scenario",
+        "params": {
+          "prompt": "Two friends or colleagues are pulling away from each other over a small misunderstanding.",
+          "choices": [
+            {
+              "text": "Listen to both sides calmly and help them hear each other",
+              "outcome": "Peacemakers step toward tension gently without taking sides out of pride.",
+              "wise": true
+            },
+            {
+              "text": "Pick one side quietly to stay comfortable",
+              "outcome": "It avoids awkwardness for now, though the gap between them widens.",
+              "wise": false
+            }
+          ]
+        }
+      },
+      "intro": "Peace rarely happens by accident; someone has to carry it into the room.",
+      "reflection": {
+        "wisdomLine": "Blessed are those who mend fences instead of feeding fires.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Matthew 5:9",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Matthew 5:9}}"
+        },
+        "thinkAboutIt": "Where can you bring calm today without needing to win an argument?",
+        "tellMeMore": {
+          "title": "Peacekeeper vs. peacemaker",
+          "body": "Avoiding conflict hides problems; making peace heals relationships with honesty and kindness."
+        }
+      },
+      "durationSec": 120,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-04",
+      "stage": "daily",
+      "title": "Keep Sowing Good",
+      "theme": "steady_kindness",
+      "interestTags": ["growth", "truth"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "assembly",
+        "params": {
+          "words": ["Let", "us", "not", "grow", "weary", "while", "doing", "good"],
+          "shuffle": true,
+          "hintAfterMisses": 3
+        }
+      },
+      "intro": "Seeds take quiet time underground before any sprout breaks the soil.",
+      "reflection": {
+        "wisdomLine": "Quiet faithfulness matters even before anyone claps for it.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Galatians 6:9",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Galatians 6:9}}"
+        },
+        "thinkAboutIt": "What small good habit is worth keeping even when results feel slow?",
+        "tellMeMore": {
+          "title": "Due season",
+          "body": "Every harvest has its own season. Steadiness in small kindnesses builds a life of quiet fruitfulness."
+        }
+      },
+      "durationSec": 125,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-05",
+      "stage": "daily",
+      "title": "Crafted with Care",
+      "theme": "human_worth",
+      "interestTags": ["god", "growth"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "path",
+        "params": {
+          "order": "free",
+          "figures": [
+            { "label": "Self-Doubt", "matchSlot": "worth" },
+            { "label": "Compared", "matchSlot": "uniqueness" },
+            { "label": "Overlooked", "matchSlot": "seen" }
+          ],
+          "slots": [
+            { "id": "worth", "label": "Worth" },
+            { "id": "uniqueness", "label": "Crafted" },
+            { "id": "seen", "label": "Known" }
+          ]
+        }
+      },
+      "intro": "Comparison shrinks our joy; gratitude notices the care woven into our lives.",
+      "reflection": {
+        "wisdomLine": "You are not an accident—every life carries thoughtful design and dignity.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Psalm 139:14",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Psalm 139:14}}"
+        },
+        "thinkAboutIt": "What is one quiet gift in your life you can say thank you for today?",
+        "tellMeMore": {
+          "title": "Wonderfully made",
+          "body": "The poet marvels that even before our days began, human life was shaped with astonishing care and purpose."
+        }
+      },
+      "durationSec": 130,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-06",
+      "stage": "daily",
+      "title": "Kind & Tenderhearted",
+      "theme": "daily_forgiveness",
+      "interestTags": ["forgiveness", "growth"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "scenario",
+        "params": {
+          "prompt": "A family member forgets something important you asked them to handle.",
+          "choices": [
+            {
+              "text": "Speak honestly about the impact while choosing patience and grace",
+              "outcome": "Honesty and tenderness together keep the relationship whole.",
+              "wise": true
+            },
+            {
+              "text": "Bring up three past mistakes to make the point stick",
+              "outcome": "Old scores turn a small fix into a heavy argument.",
+              "wise": false
+            }
+          ]
+        }
+      },
+      "intro": "Grace in small daily annoyances prepares our hearts for bigger moments.",
+      "reflection": {
+        "wisdomLine": "Kindness and forgiveness keep love breathing at home.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "Ephesians 4:32",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:Ephesians 4:32}}"
+        },
+        "thinkAboutIt": "Who deserves a fresh slate from you today?",
+        "tellMeMore": {
+          "title": "Tenderhearted",
+          "body": "Strength is not hardness; a tender heart stays open without shutting people out."
+        }
+      },
+      "durationSec": 120,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    },
+    {
+      "id": "daily-07",
+      "stage": "daily",
+      "title": "Lighter Shoulders",
+      "theme": "casting_care",
+      "interestTags": ["suffering", "god"],
+      "lanes": ["all"],
+      "puzzle": {
+        "type": "assembly",
+        "params": {
+          "words": ["Casting", "all", "your", "care,", "for", "He", "cares", "for", "you"],
+          "shuffle": true,
+          "hintAfterMisses": 3
+        }
+      },
+      "intro": "You were not built to carry tomorrow’s weight on today’s shoulders.",
+      "reflection": {
+        "wisdomLine": "Setting down anxiety is easier when you trust who is catching it.",
+        "attribution": "good_book",
+        "verse": {
+          "ref": "1 Peter 5:7",
+          "translation": "NKJV",
+          "textKey": "{{NKJV:1 Peter 5:7}}"
+        },
+        "thinkAboutIt": "Name one concern you can hand over right now.",
+        "tellMeMore": {
+          "title": "Why cast your care?",
+          "body": "The word means throwing a heavy pack off a tired back onto someone strong enough to carry it."
+        }
+      },
+      "durationSec": 130,
+      "review": { "theology": "pending", "culture": "pending", "by": null, "date": null }
+    }
+  ]
+}

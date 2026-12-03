@@ -1,0 +1,58 @@
+{
+  "id": "arr-010",
+  "stage": "arrivals",
+  "title": "Slow to Speak",
+  "theme": "listening_first",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "A friend is explaining why they feel hurt, and you already spot a misunderstanding.",
+      "choices": [
+        {
+          "text": "Listen until they finish, then ask gently to be sure you understood",
+          "outcome": "They feel heard first, which opens their heart to hear your side too.",
+          "wise": true
+        },
+        {
+          "text": "Interrupt right away to correct the facts",
+          "outcome": "The facts are cleared sooner, though they may still feel unheard.",
+          "wise": false
+        },
+        {
+          "text": "Nod politely while planning your defense",
+          "outcome": "Peace stays on the surface while the real gap goes untouched.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Listening is rarer than talking—and far more healing.",
+  "reflection": {
+    "wisdomLine": "Quick ears and slow tongues build bridges where arguments stall.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "James 1:19",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:James 1:19}}"
+    },
+    "thinkAboutIt": "In your next conversation, what changes if you listen five seconds longer before replying?",
+    "tellMeMore": {
+      "title": "Two ears, one mouth",
+      "body": "Listening first lowers defensiveness and gives truth room to land softly rather than as a weapon."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

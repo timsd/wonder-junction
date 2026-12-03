@@ -1,0 +1,69 @@
+{
+  "id": "arr-018",
+  "stage": "arrivals",
+  "title": "Courage in Uncertain Days",
+  "theme": "fear_not",
+  "interestTags": [
+    "suffering",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "sequence",
+      "figures": [
+        {
+          "label": "Fear",
+          "matchSlot": "peace"
+        },
+        {
+          "label": "Weakness",
+          "matchSlot": "strength"
+        },
+        {
+          "label": "Dismay",
+          "matchSlot": "help"
+        }
+      ],
+      "slots": [
+        {
+          "id": "peace",
+          "label": "Be Still"
+        },
+        {
+          "id": "strength",
+          "label": "Strength"
+        },
+        {
+          "id": "help",
+          "label": "Upheld"
+        }
+      ]
+    }
+  },
+  "intro": "Step by step, let fear give way to steadiness.",
+  "reflection": {
+    "wisdomLine": "Courage is not the absence of fear; it is knowing you are upheld through it.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Isaiah 41:10",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Isaiah 41:10}}"
+    },
+    "thinkAboutIt": "What fear shrinks when you remind yourself you do not stand alone?",
+    "tellMeMore": {
+      "title": "Do not be dismayed",
+      "body": "The original phrasing means \"do not look around in panic\"—an invitation to steady our gaze instead of scanning every shadow."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

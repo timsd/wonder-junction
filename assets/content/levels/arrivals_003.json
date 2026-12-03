@@ -1,0 +1,58 @@
+{
+  "id": "arr-003",
+  "stage": "arrivals",
+  "title": "The Quiet Answer",
+  "theme": "gentle_speech",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "Someone snaps at you in traffic or at work after a long morning.",
+      "choices": [
+        {
+          "text": "Breathe once and reply in a calm, steady voice",
+          "outcome": "The heat drops out of the moment, and neither of you carries bitterness home.",
+          "wise": true
+        },
+        {
+          "text": "Stay silent and walk away quickly",
+          "outcome": "You avoid an argument, though the tension lingers a little longer.",
+          "wise": false
+        },
+        {
+          "text": "Snap back sharply so they know you were right",
+          "outcome": "You win the last word, yet both of you walk away heavier.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Anger wants an echo. What happens when we answer differently?",
+  "reflection": {
+    "wisdomLine": "A soft answer cools heat before it spreads.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Proverbs 15:1",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 15:1}}"
+    },
+    "thinkAboutIt": "Who in your week might be speaking out of hidden tiredness?",
+    "tellMeMore": {
+      "title": "Why do gentle words work?",
+      "body": "Harsh words trigger defense, while calm words give the other person space to step back from anger without losing face."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

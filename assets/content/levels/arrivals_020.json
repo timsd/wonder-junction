@@ -1,0 +1,78 @@
+{
+  "id": "arr-020",
+  "stage": "arrivals",
+  "title": "Abounding in Hope",
+  "theme": "hope_at_junction",
+  "interestTags": [
+    "afterlife",
+    "god",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Wandering",
+          "matchSlot": "direction"
+        },
+        {
+          "label": "Heavy",
+          "matchSlot": "joy"
+        },
+        {
+          "label": "Restless",
+          "matchSlot": "peace"
+        },
+        {
+          "label": "Searching",
+          "matchSlot": "hope"
+        }
+      ],
+      "slots": [
+        {
+          "id": "direction",
+          "label": "Direction"
+        },
+        {
+          "id": "joy",
+          "label": "Joy"
+        },
+        {
+          "id": "peace",
+          "label": "Peace"
+        },
+        {
+          "id": "hope",
+          "label": "Hope"
+        }
+      ]
+    }
+  },
+  "intro": "At the edge of Arrivals, welcome each traveller into steady hope.",
+  "reflection": {
+    "wisdomLine": "Hope is a quiet lantern that keeps glowing even before the whole road appears.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Romans 15:13",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Romans 15:13}}"
+    },
+    "thinkAboutIt": "Looking back over your steps so far, where have you noticed a little more peace?",
+    "tellMeMore": {
+      "title": "Looking ahead to Crossroads",
+      "body": "Arrivals welcomed you onto common ground. Ahead at Crossroads, we begin asking \"Why does this work?\" and testing deeper answers together."
+    }
+  },
+  "durationSec": 165,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

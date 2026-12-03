@@ -1,0 +1,53 @@
+{
+  "id": "arr-013",
+  "stage": "arrivals",
+  "title": "The Mirror Rule",
+  "theme": "golden_rule",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "A vendor accidentally gives you too much change at a busy market.",
+      "choices": [
+        {
+          "text": "Hand back the extra change with a warm smile",
+          "outcome": "Honesty protects someone else’s livelihood and keeps your own conscience light.",
+          "wise": true
+        },
+        {
+          "text": "Walk away thinking it is their mistake to notice",
+          "outcome": "Your pocket is slightly fuller, yet a quiet weight follows you home.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Imagine trading places with the person across from you.",
+  "reflection": {
+    "wisdomLine": "Treat others with the same care you hope to meet on your hardest day.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Matthew 7:12",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 7:12}}"
+    },
+    "thinkAboutIt": "Where did someone treat you with unexpected fairness recently?",
+    "tellMeMore": {
+      "title": "A universal anchor",
+      "body": "Notice this rule asks for active good—not just avoiding harm, but stepping toward what we ourselves would welcome."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

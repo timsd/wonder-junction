@@ -1,0 +1,7 @@
+{
+  "name": "followup-alert",
+  "version": "1.0.0",
+  "description": "Alerts the ALIVE-NG follow-up team via email and push when a Wonder Junction player submits a consented request.",
+  "main": "src/main.js",
+  "dependencies": {}
+}
