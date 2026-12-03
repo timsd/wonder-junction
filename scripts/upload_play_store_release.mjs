@@ -26,6 +26,7 @@ const TRACK = (process.argv[2] && !process.argv[2].startsWith('--'))
   : (process.env.PLAY_STORE_TRACK || 'beta');
 const CHECK_ONLY = process.argv.includes('--check');
 const UPDATE_LISTING_ONLY = process.argv.includes('--update-listing');
+const UPLOAD_ASSETS_ONLY = process.argv.includes('--upload-assets');
 const AAB_PATH = path.resolve(
   process.env.ANDROID_AAB_PATH || 'build/app/outputs/bundle/release/app-release.aab',
 );
@@ -92,7 +93,7 @@ async function getAccessToken(sa) {
 }
 
 async function main() {
-    if (!CHECK_ONLY && !UPDATE_LISTING_ONLY && !fs.existsSync(AAB_PATH)) {
+    if (!CHECK_ONLY && !UPDATE_LISTING_ONLY && !UPLOAD_ASSETS_ONLY && !fs.existsSync(AAB_PATH)) {
       throw new Error(`AAB not found at ${AAB_PATH}. Run "node scripts/build_release.mjs appbundle" first.`);
     }
 
@@ -171,6 +172,70 @@ async function main() {
         throw new Error(`Failed committing listing edit: ${commitRes.status} ${await commitRes.text()}`);
       }
       console.log('Store listing & contact details updated and committed on Google Play!');
+      return;
+    }
+
+    if (UPLOAD_ASSETS_ONLY) {
+      const assetsDir = path.resolve('store_assets');
+      const uploadImage = async (imageType, filePath) => {
+        const buf = fs.readFileSync(filePath);
+        const res = await fetch(
+          `${uploadUrl}/edits/${editId}/listings/en-US/${imageType}?uploadType=media`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'image/png' },
+            body: buf,
+          },
+        );
+        if (!res.ok) {
+          throw new Error(`Upload ${imageType} (${path.basename(filePath)}) failed: ${res.status} ${await res.text()}`);
+        }
+        console.log(`Uploaded ${imageType}: ${path.basename(filePath)}`);
+      };
+
+      // Replace existing phone screenshots with genuine in-app captures
+      const delPhone = await fetch(
+        `${baseUrl}/edits/${editId}/listings/en-US/phoneScreenshots`,
+        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!delPhone.ok && delPhone.status !== 404) {
+        console.warn(`Clear phoneScreenshots notice: ${delPhone.status}`);
+      }
+
+      const phoneFiles = fs
+        .readdirSync(assetsDir)
+        .filter((f) => /^\d+_.*\.png$/i.test(f))
+        .sort();
+      for (const f of phoneFiles) {
+        await uploadImage('phoneScreenshots', path.join(assetsDir, f));
+      }
+
+      const featurePath = path.join(assetsDir, 'feature_graphic_1024x500.png');
+      if (fs.existsSync(featurePath)) {
+        await fetch(`${baseUrl}/edits/${editId}/listings/en-US/featureGraphic`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        await uploadImage('featureGraphic', featurePath);
+      }
+
+      const iconPath = path.join(assetsDir, 'app_icon_512.png');
+      if (fs.existsSync(iconPath)) {
+        await fetch(`${baseUrl}/edits/${editId}/listings/en-US/icon`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        await uploadImage('icon', iconPath);
+      }
+
+      const commitRes = await fetch(`${baseUrl}/edits/${editId}:commit`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!commitRes.ok) {
+        throw new Error(`Commit assets failed: ${commitRes.status} ${await commitRes.text()}`);
+      }
+      console.log(`Committed ${phoneFiles.length} in-app phone screenshots, feature graphic & icon to Google Play!`);
       return;
     }
 

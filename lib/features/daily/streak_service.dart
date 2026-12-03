@@ -111,10 +111,11 @@ abstract final class StreakService {
     return StreakStatusKind.welcomeBack;
   }
 
-  /// Records completion of today's Daily Devotional.
+  /// Records completion of today's Daily Walk / Devotional.
   static StreakUpdate recordCompletion(
     StreakState current, {
     DateTime? now,
+    bool neutralWording = false,
   }) {
     final today = now ?? DateTime.now();
     final todayStr = dayKey(today);
@@ -139,7 +140,7 @@ abstract final class StreakService {
         state: current,
         kind: StreakAdvanceKind.alreadyCompletedToday,
         graceUsed: 0,
-        message: 'Today’s devotional is already tucked in.',
+        message: 'Today’s walk is already tucked in.',
       );
     }
 
@@ -158,7 +159,9 @@ abstract final class StreakService {
         kind: StreakAdvanceKind.extended,
         graceUsed: 0,
         message: nextCount >= 7
-            ? '$nextCount Days in the Word!'
+            ? (neutralWording
+                ? '$nextCount Calm Days in a Row!'
+                : '$nextCount Days in the Word!')
             : 'Day $nextCount — steady and calm.',
       );
     }

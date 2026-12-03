@@ -57,7 +57,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                               _PolicySection(
                                 heading: '1. Who we are',
                                 body:
-                                    'Wonder Junction is published by ALIVE-NG, a NGO providing calm, Bible-based puzzles and reflections.',
+                                    'Wonder Junction is published by ALIVE-NG, an NGO providing calm, Bible-based puzzles and reflections.',
                               ),
                               _PolicySection(
                                 heading: '2. What stays on your device',

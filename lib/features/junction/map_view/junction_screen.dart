@@ -433,6 +433,7 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                               ),
                               const SizedBox(height: 14),
                               _DailyDevotionalCard(
+                                stageId: profile?.stageId ?? 'arrivals',
                                 streak: profile?.streak ?? const StreakState(),
                                 reminder: ref.watch(reminderServiceProvider),
                                 onOpenDaily: () {
@@ -613,12 +614,14 @@ class _StationChip extends StatelessWidget {
 
 class _DailyDevotionalCard extends StatelessWidget {
   const _DailyDevotionalCard({
+    required this.stageId,
     required this.streak,
     required this.reminder,
     required this.onOpenDaily,
     required this.onToggleReminder,
   });
 
+  final String stageId;
   final StreakState streak;
   final ReminderSettings reminder;
   final VoidCallback onOpenDaily;
@@ -669,9 +672,9 @@ class _DailyDevotionalCard extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const Text(
-                            'Daily Devotional',
-                            style: TextStyle(
+                          Text(
+                            dailyFeatureTitleForStage(stageId),
+                            style: const TextStyle(
                               fontFamily: WjTextStyles.fontFamily,
                               fontWeight: FontWeight.w800,
                               fontSize: 16,

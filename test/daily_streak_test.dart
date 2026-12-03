@@ -234,6 +234,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Daily Walk'), findsOneWidget);
+      expect(find.text('Daily Devotional'), findsNothing);
+
       await tester.ensureVisible(
         find.text('Listen to both sides calmly and help them hear each other'),
       );
@@ -245,8 +248,10 @@ void main() {
       await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      // ReflectionCard shows Matthew 5:9 (NKJV)
-      expect(find.textContaining('Matthew 5:9 (NKJV)'), findsOneWidget);
+      // In Arrivals, Daily Walk hides explicit Bible reference & NKJV credit
+      expect(find.textContaining('Matthew 5:9'), findsNothing);
+      expect(find.textContaining('NKJV'), findsNothing);
+      expect(find.text('Think about it'), findsOneWidget);
       await tester.ensureVisible(find.text('Keep walking'));
       await tester.tap(find.text('Keep walking'));
       await tester.pumpAndSettle();

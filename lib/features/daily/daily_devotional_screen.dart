@@ -15,7 +15,15 @@ import '../reflection/reflection_card.dart';
 import 'daily_devotional_repository.dart';
 import 'streak_service.dart';
 
-/// Daily Devotional puzzle + reflection + healthy grace-day streak screen.
+/// Returns `'Daily Walk'` while in early discovery stages (`arrivals` /
+/// `crossroads`), shifting to `'Daily Devotional'` from `lantern` onward.
+String dailyFeatureTitleForStage(String stageId) {
+  return (stageId == 'arrivals' || stageId == 'crossroads')
+      ? 'Daily Walk'
+      : 'Daily Devotional';
+}
+
+/// Daily walk / devotional puzzle + reflection + healthy grace-day streak screen.
 class DailyDevotionalScreen extends ConsumerStatefulWidget {
   const DailyDevotionalScreen({
     super.key,
@@ -97,6 +105,8 @@ class _DailyDevotionalScreenState extends ConsumerState<DailyDevotionalScreen> {
     final registry = ref.watch(puzzleRegistryProvider);
     final engine = registry[widget.devotional.puzzle.type];
     final reminder = ref.watch(reminderServiceProvider);
+    final currentStageId =
+        ref.watch(localProfileProvider)?.stageId ?? 'arrivals';
     final inReflection = _puzzleResult != null && _streakUpdate == null;
     final inCelebration = _streakUpdate != null;
 
@@ -128,7 +138,7 @@ class _DailyDevotionalScreenState extends ConsumerState<DailyDevotionalScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Daily Devotional',
+                                dailyFeatureTitleForStage(currentStageId),
                                 style: WjTextStyles.caption.copyWith(
                                   color: WjColors.bgGlow,
                                 ),
@@ -171,6 +181,7 @@ class _DailyDevotionalScreenState extends ConsumerState<DailyDevotionalScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       child: inCelebration
                           ? _DailyStreakCard(
+                              stageId: currentStageId,
                               update: _streakUpdate!,
                               reminder: reminder,
                               onEnableReminder: () async {
@@ -187,7 +198,7 @@ class _DailyDevotionalScreenState extends ConsumerState<DailyDevotionalScreen> {
                             )
                           : inReflection
                               ? ReflectionCard(
-                                  stageId: 'daily',
+                                  stageId: currentStageId,
                                   wisdomLine:
                                       widget.devotional.reflection.wisdomLine,
                                   reflection: widget.devotional.reflection,
@@ -286,12 +297,14 @@ class _DailyDevotionalScreenState extends ConsumerState<DailyDevotionalScreen> {
 
 class _DailyStreakCard extends StatelessWidget {
   const _DailyStreakCard({
+    required this.stageId,
     required this.update,
     required this.reminder,
     required this.onEnableReminder,
     required this.onDone,
   });
 
+  final String stageId;
   final StreakUpdate update;
   final ReminderSettings reminder;
   final Future<void> Function() onEnableReminder;
@@ -301,6 +314,7 @@ class _DailyStreakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = update.state;
     final sevenDaysBadge = s.count >= 7;
+    final earlyStage = stageId == 'arrivals' || stageId == 'crossroads';
 
     return Card(
       child: Padding(
@@ -323,7 +337,9 @@ class _DailyStreakCard extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               sevenDaysBadge
-                  ? '${s.count} Days in the Word!'
+                  ? (earlyStage
+                      ? '${s.count}-Day Calm Walk!'
+                      : '${s.count} Days in the Word!')
                   : '${s.count}-Day Rhythm',
               textAlign: TextAlign.center,
               style: WjTextStyles.display,

@@ -313,7 +313,13 @@ class LocalProfileNotifier extends Notifier<LocalProfile?> {
   Future<StreakUpdate?> recordDailyCompletion({DateTime? now}) async {
     final current = state;
     if (current == null) return null;
-    final update = StreakService.recordCompletion(current.streak, now: now);
+    final earlyStage =
+        current.stageId == 'arrivals' || current.stageId == 'crossroads';
+    final update = StreakService.recordCompletion(
+      current.streak,
+      now: now,
+      neutralWording: earlyStage,
+    );
     final next = current.copyWith(streak: update.state);
     await ref.read(profileRepositoryProvider).save(next);
     state = next;
