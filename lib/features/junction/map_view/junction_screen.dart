@@ -92,13 +92,6 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
         .map((o) => o.levelId)
         .toSet();
 
-    IconData iconForType(String t) => switch (t) {
-          'path' => Icons.route_rounded,
-          'assembly' => Icons.text_fields_rounded,
-          'scenario' => Icons.forum_rounded,
-          _ => Icons.extension_rounded,
-        };
-
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -106,79 +99,14 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.72,
-          minChildSize: 0.45,
-          maxChildSize: 0.9,
-          builder: (ctx, scrollCtrl) => Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${stage.name} · ${levels.length} Walks',
-                    style: WjTextStyles.title),
-                const SizedBox(height: 4),
-                const Text(
-                  'Short 2–3 minute puzzles paired with a quiet reflection.',
-                  style: WjTextStyles.caption,
-                ),
-                const SizedBox(height: 14),
-                Expanded(
-                  child: ListView.separated(
-                    controller: scrollCtrl,
-                    itemCount: levels.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (ctx, i) {
-                      final lvl = levels[i];
-                      final done = completedIds.contains(lvl.id);
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: done
-                                ? WjColors.bgMid
-                                : WjColors.pathDot.withValues(alpha: 0.5),
-                          ),
-                        ),
-                        tileColor: done ? WjColors.gentle : Colors.white,
-                        leading: Icon(
-                          done
-                              ? Icons.check_circle_rounded
-                              : iconForType(lvl.puzzle.type),
-                          color: WjColors.bgMid,
-                        ),
-                        title: Text(
-                          lvl.title,
-                          style: WjTextStyles.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${lvl.puzzle.type.toUpperCase()} · ~${(lvl.durationSec / 60).round()} min',
-                          style: WjTextStyles.caption,
-                        ),
-                        trailing: const Icon(
-                          Icons.chevron_right_rounded,
-                          color: WjColors.inkSoft,
-                        ),
-                        onTap: () {
-                          Navigator.of(ctx).pop();
-                          _launchLevel(context, lvl, stage, allStages, profile?.lane);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      builder: (ctx) => StageWalksSheet(
+        stage: stage,
+        levels: levels,
+        completedIds: completedIds,
+        onSelectLevel: (lvl) {
+          Navigator.of(ctx).pop();
+          _launchLevel(context, lvl, stage, allStages, profile?.lane);
+        },
       ),
     );
   }
@@ -859,6 +787,205 @@ class _StageDetailCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Partitions stage levels so unfinished walks stay at the top in order
+/// and completed walks move behind for optional replay.
+({List<LevelSpec> upcoming, List<LevelSpec> completed}) partitionStageLevels(
+  List<LevelSpec> levels,
+  Set<String> completedIds,
+) {
+  final upcoming = <LevelSpec>[];
+  final completed = <LevelSpec>[];
+  for (final lvl in levels) {
+    if (completedIds.contains(lvl.id)) {
+      completed.add(lvl);
+    } else {
+      upcoming.add(lvl);
+    }
+  }
+  return (upcoming: upcoming, completed: completed);
+}
+
+/// Bottom sheet listing a stage's walks with the next unfinished walk always
+/// pinned at the top and finished walks tucked behind in a collapsible section.
+class StageWalksSheet extends StatelessWidget {
+  const StageWalksSheet({
+    super.key,
+    required this.stage,
+    required this.levels,
+    required this.completedIds,
+    required this.onSelectLevel,
+  });
+
+  final StageConfig stage;
+  final List<LevelSpec> levels;
+  final Set<String> completedIds;
+  final ValueChanged<LevelSpec> onSelectLevel;
+
+  IconData _iconForType(String t) => switch (t) {
+        'path' => Icons.route_rounded,
+        'assembly' => Icons.text_fields_rounded,
+        'scenario' => Icons.forum_rounded,
+        _ => Icons.extension_rounded,
+      };
+
+  Widget _buildWalkTile(
+    LevelSpec lvl, {
+    required bool done,
+    bool isUpNext = false,
+  }) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 6,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          width: isUpNext ? 1.6 : 1.0,
+          color: isUpNext
+              ? WjColors.bgMid
+              : done
+                  ? WjColors.bgMid.withValues(alpha: 0.45)
+                  : WjColors.pathDot.withValues(alpha: 0.5),
+        ),
+      ),
+      tileColor: done ? WjColors.gentle : Colors.white,
+      leading: Icon(
+        done ? Icons.check_circle_rounded : _iconForType(lvl.puzzle.type),
+        color: WjColors.bgMid,
+      ),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              lvl.title,
+              style: WjTextStyles.body.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (isUpNext) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: WjColors.bgMid.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'Up next',
+                style: WjTextStyles.caption.copyWith(
+                  color: WjColors.bgMid,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+      subtitle: Text(
+        '${lvl.puzzle.type.toUpperCase()} · ~${(lvl.durationSec / 60).round()} min',
+        style: WjTextStyles.caption,
+      ),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        color: WjColors.inkSoft,
+      ),
+      onTap: () => onSelectLevel(lvl),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final partitioned = partitionStageLevels(levels, completedIds);
+    final upcoming = partitioned.upcoming;
+    final completed = partitioned.completed;
+
+    final subtitle = completed.isEmpty
+        ? 'Short 2–3 minute puzzles paired with a quiet reflection.'
+        : upcoming.isEmpty
+            ? 'All ${levels.length} walks completed · Tap any walk below to revisit.'
+            : '${upcoming.length} remaining · ${completed.length} completed';
+
+    return SafeArea(
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.45,
+        maxChildSize: 0.9,
+        builder: (ctx, scrollCtrl) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${stage.name} · ${levels.length} Walks',
+                style: WjTextStyles.title,
+              ),
+              const SizedBox(height: 4),
+              Text(subtitle, style: WjTextStyles.caption),
+              const SizedBox(height: 14),
+              Expanded(
+                child: ListView(
+                  controller: scrollCtrl,
+                  children: [
+                    for (var i = 0; i < upcoming.length; i++) ...[
+                      _buildWalkTile(
+                        upcoming[i],
+                        done: false,
+                        isUpNext: i == 0,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (completed.isNotEmpty)
+                      Theme(
+                        data: Theme.of(ctx).copyWith(
+                          dividerColor: Colors.transparent,
+                        ),
+                        child: ExpansionTile(
+                          initiallyExpanded: upcoming.isEmpty,
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          childrenPadding: const EdgeInsets.only(top: 6),
+                          leading: const Icon(
+                            Icons.check_circle_outline_rounded,
+                            color: WjColors.bgMid,
+                          ),
+                          title: Text(
+                            'Completed (${completed.length})',
+                            style: WjTextStyles.body.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: WjColors.inkSoft,
+                            ),
+                          ),
+                          subtitle: upcoming.isNotEmpty
+                              ? const Text(
+                                  'Tap to revisit finished walks',
+                                  style: WjTextStyles.caption,
+                                )
+                              : null,
+                          children: [
+                            for (final lvl in completed) ...[
+                              _buildWalkTile(lvl, done: true),
+                              const SizedBox(height: 10),
+                            ],
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

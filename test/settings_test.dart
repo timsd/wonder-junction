@@ -209,7 +209,8 @@ void main() {
     await tester.tap(find.text('About ALIVE-NG'));
     await tester.pumpAndSettle();
     expect(find.text('DESIGNED BY ALIVE-NG'), findsOneWidget);
-    expect(find.textContaining('Seventh-day Adventist'), findsOneWidget);
+    expect(find.textContaining('youth-led organization'), findsOneWidget);
+    expect(find.textContaining('ZavTech'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back to Settings'));
     await tester.pumpAndSettle();

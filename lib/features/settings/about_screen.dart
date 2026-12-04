@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 
-/// About screen naming ALIVE-NG plainly and honestly
+/// About screen naming ALIVE-NG and ZavTech plainly and honestly
 /// (`design-doc.md` §2.1 & §12.7).
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
+
+  static final Uri _contactEmailUri =
+      Uri(scheme: 'mailto', path: 'app@alivenigeria.org');
+  static final Uri _policiesUri = Uri.parse('https://policies.zavolah.com');
+
+  Future<void> _openUrl(BuildContext context, Uri uri) async {
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open ${uri.toString()}')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +74,7 @@ class AboutScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 16),
                               const Text(
-                                'Puzzles that bring peace today and wonder about God over time.',
+                                'Puzzles that bring peace today and wonder over time.',
                                 textAlign: TextAlign.center,
                                 style: WjTextStyles.verse,
                               ),
@@ -98,7 +112,7 @@ class AboutScreen extends StatelessWidget {
                                           ),
                                           SizedBox(height: 4),
                                           Text(
-                                            'Built by ALIVE-NG, a Seventh-day Adventist Christian youth-led ministry sharing Bible-based wisdom, calm reflection, and practical hope.',
+                                            'Built by ALIVE-NG, a youth-led organization sharing hope, love, wisdom, calm reflection, and practical hope.',
                                             style: WjTextStyles.body,
                                           ),
                                         ],
@@ -107,25 +121,49 @@ class AboutScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 18),
-                              const Text(
-                                'Scripture Credits',
-                                style: TextStyle(
-                                  fontFamily: WjTextStyles.fontFamily,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                  color: WjColors.ink,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                'Scripture taken from the New King James Version® (NKJV) and Holy Bible, New International Version® (NIV). Used under licence.',
-                                style: WjTextStyles.caption,
-                              ),
                               const SizedBox(height: 14),
                               const Text(
-                                'Contact: app@alivenigeria.org',
+                                'Published by ZavTech for ALIVE Nigeria (ALIVE-NG).',
                                 style: WjTextStyles.caption,
+                              ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 6,
+                                runSpacing: 4,
+                                children: [
+                                  const Text(
+                                    'Contact:',
+                                    style: WjTextStyles.caption,
+                                  ),
+                                  InkWell(
+                                    onTap: () =>
+                                        _openUrl(context, _contactEmailUri),
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Text(
+                                      'app@alivenigeria.org',
+                                      style: WjTextStyles.caption.copyWith(
+                                        color: WjColors.bgMid,
+                                        decoration: TextDecoration.underline,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const Text('·', style: WjTextStyles.caption),
+                                  InkWell(
+                                    onTap: () =>
+                                        _openUrl(context, _policiesUri),
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Text(
+                                      'policies.zavolah.com',
+                                      style: WjTextStyles.caption.copyWith(
+                                        color: WjColors.bgMid,
+                                        decoration: TextDecoration.underline,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

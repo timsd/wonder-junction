@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 
-/// Plain-language privacy notice covering GDPR and Nigeria NDPA basics
-/// (`design-doc.md` §12, `followup-and-consent.md` §7–8).
+/// Plain-language in-app privacy summary aligned with the universal
+/// ZavTech (Zavolah Limited) & ALIVE-NG Privacy Policy (`design-doc.md` §12,
+/// `followup-and-consent.md` §7–8).
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
+
+  static final Uri _alivePolicyUri =
+      Uri.parse('https://app.alivenigeria.org/privacy-policy.html');
+
+  Future<void> _openUrl(BuildContext context, Uri uri) async {
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open ${uri.host}')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,36 +62,48 @@ class PrivacyPolicyScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
+                            children: [
+                              const Text(
                                 'How Wonder Junction Protects Your Information',
                                 style: WjTextStyles.title,
                               ),
-                              SizedBox(height: 12),
-                              _PolicySection(
+                              const SizedBox(height: 12),
+                              const _PolicySection(
                                 heading: '1. Who we are',
                                 body:
-                                    'Wonder Junction is published by ALIVE-NG, an NGO providing calm, Bible-based puzzles and reflections.',
+                                    'Wonder Junction is designed by ALIVE-NG (ALIVE Nigeria) and engineered, published, and hosted by ZavTech (the technology trademark of Zavolah Limited).',
                               ),
-                              _PolicySection(
+                              const _PolicySection(
                                 heading: '2. What stays on your device',
                                 body:
-                                    'Your First Journey answers, journey preferences, puzzle progress, and daily rhythm stay stored locally on your device by default. Nothing is sent off your device without your clear consent.',
+                                    'Your First Journey answers, journey preferences, puzzle progress, and daily walk rhythm stay stored locally on your device by default. Nothing is sent off your device without your clear consent.',
                               ),
-                              _PolicySection(
+                              const _PolicySection(
                                 heading: '3. No ad tracking or third-party sharing',
                                 body:
-                                    'We never sell your data and never send your answers, beliefs, or personal reflections to advertising networks or third-party analytics.',
+                                    'ZavTech and ALIVE-NG never sell your data and never send your answers, beliefs, or personal reflections to advertising networks or third-party analytics.',
                               ),
-                              _PolicySection(
+                              const _PolicySection(
                                 heading: '4. Contact & reminders are opt-in',
                                 body:
                                     'If you enable daily reminders, notifications use neutral wording ("Your daily puzzle is ready."). If you later ask to talk with someone or request baptism, only the contact details you confirm on the consent screen are shared with the ALIVE-NG team.',
                               ),
-                              _PolicySection(
+                              const _PolicySection(
                                 heading: '5. Retention and your rights (GDPR & NDPA)',
                                 body:
-                                    'Follow-up records are removed or anonymized within 12 months after closing, or sooner if you ask. You can tap "Stop contacting me" or "Delete my data" at any time in Settings.',
+                                    'Follow-up records are removed or anonymized within 12 months after closing, or sooner if you ask. You can tap "Stop contacting me" or "Delete my data" at any time in Settings, or email app@alivenigeria.org / tech@zavolah.com.',
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () =>
+                                      _openUrl(context, _alivePolicyUri),
+                                  icon: const Icon(Icons.open_in_new_rounded),
+                                  label: const Text(
+                                    'Read full Privacy Policy & Terms',
+                                  ),
+                                ),
                               ),
                             ],
                           ),
