@@ -745,7 +745,9 @@ class _StageDetailCard extends StatelessWidget {
             if (unlocked) ...[
               if (hasNextRequirement) ...[
                 Text(
-                  '${readiness.levelsPlayed} of ${stage.minLevels} walks completed toward the next line',
+                  readiness.levelsPlayed >= stage.minLevels
+                      ? '${stage.minLevels}+ walks completed · Next line open'
+                      : '${readiness.levelsPlayed} ${readiness.levelsPlayed == 1 ? 'walk' : 'walks'} completed toward the next line',
                   style: WjTextStyles.body,
                 ),
                 const SizedBox(height: 10),
@@ -908,11 +910,12 @@ class StageWalksSheet extends StatelessWidget {
     final upcoming = partitioned.upcoming;
     final completed = partitioned.completed;
 
+    final completedWord = completed.length == 1 ? 'walk' : 'walks';
     final subtitle = completed.isEmpty
         ? 'Short 2–3 minute puzzles paired with a quiet reflection.'
         : upcoming.isEmpty
-            ? 'All ${levels.length} walks completed · Tap any walk below to revisit.'
-            : '${upcoming.length} remaining · ${completed.length} completed';
+            ? 'All walks completed · Tap any walk below to revisit.'
+            : '${completed.length} $completedWord completed · Take the next step at your own pace.';
 
     return SafeArea(
       child: DraggableScrollableSheet(
@@ -926,7 +929,7 @@ class StageWalksSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${stage.name} · ${levels.length} Walks',
+                stage.name,
                 style: WjTextStyles.title,
               ),
               const SizedBox(height: 4),

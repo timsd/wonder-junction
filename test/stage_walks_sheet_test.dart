@@ -68,9 +68,13 @@ void main() {
     );
 
     // Unfinished walk is immediately visible at top with "Up next" badge.
+    expect(find.text('Arrivals'), findsOneWidget);
     expect(find.text('Steady Ground'), findsOneWidget);
     expect(find.text('Up next'), findsOneWidget);
-    expect(find.text('1 remaining · 2 completed'), findsOneWidget);
+    expect(
+      find.text('2 walks completed · Take the next step at your own pace.'),
+      findsOneWidget,
+    );
 
     // Completed walks are tucked behind a collapsed section by default.
     expect(find.text('Completed (2)'), findsOneWidget);
@@ -109,7 +113,7 @@ void main() {
     );
 
     expect(
-      find.text('All 2 walks completed · Tap any walk below to revisit.'),
+      find.text('All walks completed · Tap any walk below to revisit.'),
       findsOneWidget,
     );
     expect(find.text('First Morning'), findsOneWidget);
