@@ -263,33 +263,36 @@ async function main() {
     }
     const { versionCode } = await bundleRes.json();
     const versionName = getVersionName();
+    const tracks = TRACK.split(',').map((t) => t.trim()).filter(Boolean);
 
-    const trackRes = await fetch(`${baseUrl}/edits/${editId}/tracks/${TRACK}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        track: TRACK,
-        releases: [
-          {
-            name: `${versionCode} (${versionName})`,
-            versionCodes: [String(versionCode)],
-            status: 'completed',
-            releaseNotes: [
-              {
-                language: 'en-US',
-                text:
-                  `Wonder Junction v${versionName}:\n` +
-                  `• Calm path, word assembly, and scenario puzzles designed by ALIVE-NG.\n` +
-                  `• Progressive themed stations with daily wisdom and grace-day streaks.\n` +
-                  `• Optional offline cloud sync and consent-first team connection.`,
-              },
-            ],
-          },
-        ],
-      }),
-    });
-    if (!trackRes.ok) {
-      throw new Error(`Track update '${TRACK}' failed: ${trackRes.status} ${await trackRes.text()}`);
+    for (const targetTrack of tracks) {
+      const trackRes = await fetch(`${baseUrl}/edits/${editId}/tracks/${targetTrack}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          track: targetTrack,
+          releases: [
+            {
+              name: `${versionCode} (${versionName})`,
+              versionCodes: [String(versionCode)],
+              status: 'completed',
+              releaseNotes: [
+                {
+                  language: 'en-US',
+                  text:
+                    `Wonder Junction v${versionName}:\n` +
+                    `• Full journey complete: Arrivals, Crossroads, Lantern Line, Bridge Line & Home Station (68 walks).\n` +
+                    `• 3 new puzzle types: Connect Pairs, Complete Thought, and Journey Steps.\n` +
+                    `• Next walk always pinned at top; Paystack donations now strictly server-verified.`,
+                },
+              ],
+            },
+          ],
+        }),
+      });
+      if (!trackRes.ok) {
+        throw new Error(`Track update '${targetTrack}' failed: ${trackRes.status} ${await trackRes.text()}`);
+      }
     }
 
     const commitRes = await fetch(`${baseUrl}/edits/${editId}:commit`, {
@@ -299,7 +302,7 @@ async function main() {
     if (!commitRes.ok) {
       throw new Error(`Commit edit failed: ${commitRes.status} ${await commitRes.text()}`);
     }
-    console.log(`Published versionCode ${versionCode} (${versionName}) to '${TRACK}' track.`);
+    console.log(`Published versionCode ${versionCode} (${versionName}) to [${tracks.join(', ')}] track(s).`);
   }
 
   main().catch((err) => {
