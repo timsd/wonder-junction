@@ -1,0 +1,53 @@
+{
+  "id": "lan-014",
+  "stage": "lantern",
+  "title": "Every Tear Wiped Away",
+  "theme": "new_earth_hope",
+  "interestTags": [
+    "afterlife",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "God",
+        "will",
+        "wipe",
+        "away",
+        "every",
+        "tear",
+        "from",
+        "their",
+        "eyes."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Not a single tear goes unnoticed — and one day, none will remain.",
+  "reflection": {
+    "wisdomLine": "God’s final promise is a restored world with no more death, sorrow, crying, or pain.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Revelation 21:4",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Revelation 21:4}}"
+    },
+    "thinkAboutIt": "What ache in today’s world makes you long most for a new beginning?",
+    "tellMeMore": {
+      "title": "A renewed home",
+      "body": "Revelation ends not with escapism in clouds, but with God dwelling warmly with His people on a healed, pain-free earth."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

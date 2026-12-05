@@ -1,0 +1,47 @@
+{
+  "id": "cro-003",
+  "stage": "crossroads",
+  "title": "Searching With Your Whole Heart",
+  "theme": "wholehearted_search",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Put the steps of an honest search in order.",
+      "steps": [
+        "Notice a deeper question inside you",
+        "Set aside noise and assumptions",
+        "Look closely with an open heart",
+        "Recognize peace when truth rings clear"
+      ]
+    }
+  },
+  "intro": "Half-hearted glances miss what a quiet, honest look discovers.",
+  "reflection": {
+    "wisdomLine": "When we search with sincerity rather than hurry, we begin to notice what was near all along.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Jeremiah 29:13",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Jeremiah 29:13}}"
+    },
+    "thinkAboutIt": "What distracts you most when you try to think clearly about what matters?",
+    "tellMeMore": {
+      "title": "Why whole-heartedness?",
+      "body": "Real understanding rarely comes from skimming headlines. Giving a question quiet space lets truth speak for itself."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

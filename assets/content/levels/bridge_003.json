@@ -1,0 +1,47 @@
+{
+  "id": "bri-003",
+  "stage": "bridge",
+  "title": "Rising to Walk in Newness",
+  "theme": "meaning_of_baptism",
+  "interestTags": [
+    "god",
+    "forgiveness"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Follow the beautiful symbol of baptism step by step.",
+      "steps": [
+        "Choose freely to trust Jesus with your life",
+        "Step down into the water, laying the old life to rest",
+        "Rise up from the water into a fresh beginning",
+        "Walk forward daily in newness of life"
+      ]
+    }
+  },
+  "intro": "Just as a wedding ring celebrates a love already chosen, baptism celebrates a fresh start in Christ.",
+  "reflection": {
+    "wisdomLine": "Baptism is a joyful, public picture of leaving old burdens buried and rising to walk in new life with Jesus.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Romans 6:4",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Romans 6:4}}"
+    },
+    "thinkAboutIt": "How does understanding baptism as a joyful fresh start feel to you?",
+    "tellMeMore": {
+      "title": "Why immersion in water?",
+      "body": "Romans 6:4 compares baptism to dying to the old life, being buried in water, and rising fresh — just as Jesus rose to new life."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

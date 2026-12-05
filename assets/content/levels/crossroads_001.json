@@ -1,0 +1,77 @@
+{
+  "id": "cro-001",
+  "stage": "crossroads",
+  "title": "When You Need Wisdom",
+  "theme": "asking_for_wisdom",
+  "interestTags": [
+    "truth",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "variants": {
+    "meaning": {
+      "intro": "Big decisions improve when we slow down and examine what truly matters.",
+      "wisdomLine": "Asking honest questions is the doorway to real wisdom."
+    }
+  },
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Connect each crossroads moment with the steady response.",
+      "left": [
+        "Unclear choice",
+        "Loud opinions",
+        "Rushed deadline",
+        "Honest question"
+      ],
+      "right": [
+        "Ask for wisdom",
+        "Pause to listen",
+        "Step back to breathe",
+        "Seek real answers"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "At a fork in the road, clarity rarely arrives through panic.",
+  "reflection": {
+    "wisdomLine": "Honest questions are welcome; asking for wisdom is a sign of strength, not weakness.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "James 1:5",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:James 1:5}}"
+    },
+    "thinkAboutIt": "What decision in front of you right now deserves an unhurried prayer or pause?",
+    "tellMeMore": {
+      "title": "Why ask instead of guessing?",
+      "body": "Wisdom grows when we admit we do not see the whole map yet. Asking openly invites patience and clearer sight."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

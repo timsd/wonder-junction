@@ -1,0 +1,77 @@
+{
+  "id": "cro-007",
+  "stage": "crossroads",
+  "title": "Planning Without Anxiety",
+  "theme": "entrusting_plans",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Next Step",
+          "matchSlot": "plan"
+        },
+        {
+          "label": "Heavy Goal",
+          "matchSlot": "trust"
+        },
+        {
+          "label": "Busy Mind",
+          "matchSlot": "focus"
+        },
+        {
+          "label": "Open Hand",
+          "matchSlot": "peace"
+        }
+      ],
+      "slots": [
+        {
+          "id": "plan",
+          "label": "Clear Plan"
+        },
+        {
+          "id": "trust",
+          "label": "Steady Trust"
+        },
+        {
+          "id": "focus",
+          "label": "Calm Focus"
+        },
+        {
+          "id": "peace",
+          "label": "Quiet Peace"
+        }
+      ]
+    }
+  },
+  "intro": "Hard work and quiet trust belong on the same path.",
+  "reflection": {
+    "wisdomLine": "When we place our best efforts in wiser hands, our thoughts settle into clarity.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Proverbs 16:3",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 16:3}}"
+    },
+    "thinkAboutIt": "Which plan this week could you hold with an open, peaceful hand?",
+    "tellMeMore": {
+      "title": "Effort plus surrender",
+      "body": "Planning wisely is our part; stressing over every outcome we cannot control only steals the energy we need today."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

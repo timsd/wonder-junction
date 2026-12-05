@@ -1,0 +1,52 @@
+{
+  "id": "lan-016",
+  "stage": "lantern",
+  "title": "A Lantern You Can Test",
+  "theme": "trusting_scripture",
+  "interestTags": [
+    "truth",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete how Scripture equips ordinary people.",
+      "text": "All Scripture is useful for teaching and ____, so we may be ____ for every good work.",
+      "blank": [
+        "training",
+        "equipped"
+      ],
+      "options": [
+        "training",
+        "equipped",
+        "arguing",
+        "confused"
+      ]
+    }
+  },
+  "intro": "Written across centuries by shepherds, doctors, kings, and fishermen, yet telling one unified story of grace.",
+  "reflection": {
+    "wisdomLine": "Scripture is not meant to win arguments — it is meant to guide, heal, and equip us for good.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "2 Timothy 3:16",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:2 Timothy 3:16}}"
+    },
+    "thinkAboutIt": "What happens when you read even five quiet verses a day looking for God’s character?",
+    "tellMeMore": {
+      "title": "Read it for yourself",
+      "body": "Never rely only on secondhand opinions about the Bible; opening a Gospel like John or Mark lets you examine Jesus’ words directly."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

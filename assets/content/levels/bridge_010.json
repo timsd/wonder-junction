@@ -1,0 +1,47 @@
+{
+  "id": "bri-010",
+  "stage": "bridge",
+  "title": "Renewing the Mind",
+  "theme": "transformed_thinking",
+  "interestTags": [
+    "truth",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Order how calm transformation happens from the inside out.",
+      "steps": [
+        "Notice the noisy habits pulling at your peace",
+        "Feed your mind with truth, gratitude, and Scripture",
+        "Let your perspective shift steadily from within",
+        "Discover what is good, kind, and lasting"
+      ]
+    }
+  },
+  "intro": "Lasting change does not start with pressure on the outside — it starts with renewal on the inside.",
+  "reflection": {
+    "wisdomLine": "As our minds are gently renewed by truth, wise choices begin to feel natural instead of forced.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Romans 12:2",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Romans 12:2}}"
+    },
+    "thinkAboutIt": "What input in your daily routine brings peace to your mind, and what drains it?",
+    "tellMeMore": {
+      "title": "Inside-out renewal",
+      "body": "Romans 12:2 uses a word like metamorphosis — quiet, steady transformation that happens as we spend time with what is true."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

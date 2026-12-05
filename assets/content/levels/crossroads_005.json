@@ -1,0 +1,71 @@
+{
+  "id": "cro-005",
+  "stage": "crossroads",
+  "title": "Written Across the Sky",
+  "theme": "wonder_in_nature",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Match each part of creation with the quiet wonder it sparks.",
+      "left": [
+        "Night stars",
+        "Morning sunrise",
+        "Steady seasons",
+        "Human conscience"
+      ],
+      "right": [
+        "Vast order",
+        "Fresh mercies",
+        "Faithful rhythm",
+        "Sense of right"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Even before a single word is spoken, the sky has a way of making us pause.",
+  "reflection": {
+    "wisdomLine": "Beauty and order in the world around us whisper that life is more than an accident.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 19:1",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 19:1}}"
+    },
+    "thinkAboutIt": "When was the last time something in nature made you stop and marvel?",
+    "tellMeMore": {
+      "title": "Reading the world around us",
+      "body": "Across every culture and century, people looking at the stars or a sunrise have sensed a thoughtful Mind behind the beauty."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

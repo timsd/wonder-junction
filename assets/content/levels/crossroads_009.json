@@ -1,0 +1,47 @@
+{
+  "id": "cro-009",
+  "stage": "crossroads",
+  "title": "Come, Let Us Reason",
+  "theme": "reason_and_forgiveness",
+  "interestTags": [
+    "truth",
+    "forgiveness"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Order the path from regret to a fresh start.",
+      "steps": [
+        "Face an honest mistake without hiding",
+        "Sit down and talk it through openly",
+        "Receive undeserved mercy and forgiveness",
+        "Walk forward clean and unburdened"
+      ]
+    }
+  },
+  "intro": "Reason and forgiveness sit at the same table.",
+  "reflection": {
+    "wisdomLine": "You are never asked to turn off your mind to find mercy — you are invited to come and reason together.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Isaiah 1:18",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Isaiah 1:18}}"
+    },
+    "thinkAboutIt": "What mistake from your past still tries to tell you that you cannot start fresh?",
+    "tellMeMore": {
+      "title": "Why \"reason together\"?",
+      "body": "Real grace does not dodge honest questions or sweep hurt under the rug; it looks straight at the stain and washes it clean."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

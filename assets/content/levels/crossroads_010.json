@@ -1,0 +1,58 @@
+{
+  "id": "cro-010",
+  "stage": "crossroads",
+  "title": "The Golden Rule in Traffic",
+  "theme": "treating_others_well",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "Someone cuts ahead of you in a long queue and looks stressed and flustered.",
+      "choices": [
+        {
+          "text": "Offer a calm word or let them go if they seem overwhelmed",
+          "outcome": "Unexpected kindness breaks tension faster than a sharp reply ever could.",
+          "wise": true
+        },
+        {
+          "text": "Raise your voice so everyone notices how rude they were",
+          "outcome": "Public embarrassment rarely teaches courtesy and leaves your own pulse racing.",
+          "wise": false
+        },
+        {
+          "text": "Push back past them silently to get even",
+          "outcome": "Matching impatience with impatience only doubles the stress for both of you.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Everyday queues and traffic test what we truly believe faster than big speeches.",
+  "reflection": {
+    "wisdomLine": "Treating others the way we hope to be treated turns ordinary moments into quiet grace.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Luke 6:31",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Luke 6:31}}"
+    },
+    "thinkAboutIt": "Who around you today might be carrying hidden stress and need a little extra patience?",
+    "tellMeMore": {
+      "title": "Small kindness, big ripple",
+      "body": "Choosing courtesy first does not make you weak; it sets the temperature of the room instead of copying someone else’s frustration."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

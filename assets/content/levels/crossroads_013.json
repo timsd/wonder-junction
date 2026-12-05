@@ -1,0 +1,54 @@
+{
+  "id": "cro-013",
+  "stage": "crossroads",
+  "title": "Life to the Full",
+  "theme": "abundant_life",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "I",
+        "have",
+        "come",
+        "that",
+        "they",
+        "may",
+        "have",
+        "life",
+        "more",
+        "abundantly."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Goodness was never meant to shrink your joy — it was meant to restore it.",
+  "reflection": {
+    "wisdomLine": "Real abundance is not loud clutter; it is a full, unafraid, purposeful life.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "John 10:10",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 10:10}}"
+    },
+    "thinkAboutIt": "What makes a day feel genuinely full and alive to you?",
+    "tellMeMore": {
+      "title": "More than mere survival",
+      "body": "Many fear that faith takes joy away, yet its stated purpose is to free people from what drains life and restore real fullness."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

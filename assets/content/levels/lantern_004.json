@@ -1,0 +1,55 @@
+{
+  "id": "lan-004",
+  "stage": "lantern",
+  "title": "Made for You",
+  "theme": "jesus_and_sabbath",
+  "interestTags": [
+    "god",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "The",
+        "Sabbath",
+        "was",
+        "made",
+        "for",
+        "man,",
+        "not",
+        "man",
+        "for",
+        "the",
+        "Sabbath."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Jesus rescued rest from rigid legalism and handed it back as pure joy.",
+  "reflection": {
+    "wisdomLine": "God’s invitations are never traps; the Sabbath was made for healing, fellowship, and delight.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Mark 2:27",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Mark 2:27}}"
+    },
+    "thinkAboutIt": "How can rest feel like a gift you look forward to rather than a checklist of rules?",
+    "tellMeMore": {
+      "title": "How Jesus kept Sabbath",
+      "body": "Throughout the Gospels, Jesus spent the Sabbath healing the hurting, walking with friends, and lifting burdens — showing its true spirit."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

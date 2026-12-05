@@ -1,0 +1,47 @@
+{
+  "id": "lan-011",
+  "stage": "lantern",
+  "title": "Morning Reunion",
+  "theme": "resurrection_hope",
+  "interestTags": [
+    "afterlife",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Order the bright promise of Christ’s return.",
+      "steps": [
+        "The sky lights up with Christ’s visible return",
+        "Those sleeping in Christ awaken to new life",
+        "Believers alive on earth are caught up together with them",
+        "Friends and family are reunited with the Lord forever"
+      ]
+    }
+  },
+  "intro": "Scripture never asks us to grieve without hope.",
+  "reflection": {
+    "wisdomLine": "Death does not get the final word — a bright resurrection morning is coming when every tear gives way to reunion.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "1 Thessalonians 4:16-17",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 Thessalonians 4:16-17}}"
+    },
+    "thinkAboutIt": "Who are you most looking forward to seeing again on a morning without sorrow?",
+    "tellMeMore": {
+      "title": "Comfort one another",
+      "body": "Paul wrote these words to grieving friends in Thessalonica so they would know Christ’s return is visible, audible, and full of joyful reunion."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

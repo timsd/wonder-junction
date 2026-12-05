@@ -1,0 +1,47 @@
+{
+  "id": "lan-007",
+  "stage": "lantern",
+  "title": "Clean Slate",
+  "theme": "honest_confession",
+  "interestTags": [
+    "forgiveness",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Trace the honest path to a clean conscience.",
+      "steps": [
+        "Admit the wrong plainly to God",
+        "Trust His faithful promise to forgive",
+        "Receive cleansing from guilt and shame",
+        "Step forward lighter and renewed"
+      ]
+    }
+  },
+  "intro": "Hiding guilt makes it heavier; bringing it into the light dissolves it.",
+  "reflection": {
+    "wisdomLine": "Forgiveness is not reluctant tolerance — it is a faithful promise to cleanse and restore.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "1 John 1:9",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 John 1:9}}"
+    },
+    "thinkAboutIt": "Is there anything you can lay down honestly before God today?",
+    "tellMeMore": {
+      "title": "Faithful and just",
+      "body": "1 John 1:9 promises both forgiveness for the past and cleansing for the heart, so shame no longer gets the final word."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

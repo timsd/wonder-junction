@@ -1,0 +1,47 @@
+{
+  "id": "lan-002",
+  "stage": "lantern",
+  "title": "The Seventh-Day Gift",
+  "theme": "creation_sabbath",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Follow the rhythm of Creation week to its resting crown.",
+      "steps": [
+        "Light, sky, and seas take shape",
+        "Living creatures fill earth and sky",
+        "Humanity is formed in love and companionship",
+        "God rests on the seventh day, blessing it as a gift"
+      ]
+    }
+  },
+  "intro": "Before anyone ever felt exhausted, rest was woven into the fabric of time.",
+  "reflection": {
+    "wisdomLine": "God was not tired on the seventh day — He paused to delight in His creation and gift humanity a weekly sanctuary in time.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Genesis 2:2-3",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Genesis 2:2-3}}"
+    },
+    "thinkAboutIt": "What happens to your soul when life becomes seven days of nonstop hurry?",
+    "tellMeMore": {
+      "title": "A sanctuary in time",
+      "body": "Genesis places the Sabbath right at Creation — before any nation existed — as a weekly reminder that our worth is not measured only by productivity."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

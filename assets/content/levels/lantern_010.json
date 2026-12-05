@@ -1,0 +1,77 @@
+{
+  "id": "lan-010",
+  "stage": "lantern",
+  "title": "A Place Prepared",
+  "theme": "second_coming_promise",
+  "interestTags": [
+    "afterlife",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Troubled Heart",
+          "matchSlot": "peace"
+        },
+        {
+          "label": "Long Wait",
+          "matchSlot": "promise"
+        },
+        {
+          "label": "Goodbye",
+          "matchSlot": "reunion"
+        },
+        {
+          "label": "Traveler",
+          "matchSlot": "home"
+        }
+      ],
+      "slots": [
+        {
+          "id": "peace",
+          "label": "Steady Peace"
+        },
+        {
+          "id": "promise",
+          "label": "Sure Promise"
+        },
+        {
+          "id": "reunion",
+          "label": "Joyful Reunion"
+        },
+        {
+          "id": "home",
+          "label": "Prepared Home"
+        }
+      ]
+    }
+  },
+  "intro": "Jesus left His friends with a clear promise: this goodbye is not permanent.",
+  "reflection": {
+    "wisdomLine": "Do not let your heart be troubled — Jesus promised to return personally and bring His people home.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "John 14:1-3",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 14:1-3}}"
+    },
+    "thinkAboutIt": "How does knowing history is heading toward reunion steady you during hard weeks?",
+    "tellMeMore": {
+      "title": "A literal, hopeful return",
+      "body": "Across the New Testament, Christ’s return is not a threat to fear, but the warm promise of a friend coming back to keep His word."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

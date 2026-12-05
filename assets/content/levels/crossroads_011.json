@@ -1,0 +1,52 @@
+{
+  "id": "cro-011",
+  "stage": "crossroads",
+  "title": "Comfort in Grief",
+  "theme": "grief_and_comfort",
+  "interestTags": [
+    "suffering",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete this gentle promise for heavy days.",
+      "text": "Blessed are those who ____, for they shall be ____.",
+      "blank": [
+        "mourn",
+        "comforted"
+      ],
+      "options": [
+        "mourn",
+        "comforted",
+        "boast",
+        "forgotten"
+      ]
+    }
+  },
+  "intro": "Pretending pain does not hurt never heals it.",
+  "reflection": {
+    "wisdomLine": "Tears are not a sign of failure; honest grief is met with real comfort.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Matthew 5:4",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 5:4}}"
+    },
+    "thinkAboutIt": "What loss or disappointment have you been trying to outrun instead of gently naming?",
+    "tellMeMore": {
+      "title": "Why honest grief matters",
+      "body": "Comfort cannot reach a heart locked behind fake smiles. Naming sorrow honestly makes space for quiet consolation."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "cro-006",
+  "stage": "crossroads",
+  "title": "Signs of a Maker",
+  "theme": "evidence_and_design",
+  "interestTags": [
+    "truth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete the reflection on evidence in creation.",
+      "text": "What can be ____ is shown clearly in the things that are ____.",
+      "blank": [
+        "known",
+        "made"
+      ],
+      "options": [
+        "known",
+        "made",
+        "erased",
+        "guessed"
+      ]
+    }
+  },
+  "intro": "Every finely built bridge points quietly to an engineer who cared about the crossing.",
+  "reflection": {
+    "wisdomLine": "Looking closely at the world invites both curiosity and gratitude.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Romans 1:20",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Romans 1:20}}"
+    },
+    "thinkAboutIt": "What detail of the natural world strikes you as most remarkably designed?",
+    "tellMeMore": {
+      "title": "Reason and wonder together",
+      "body": "Thoughtful observation and faith are not enemies; examining how intricately life works often deepens awe."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "lan-013",
+  "stage": "lantern",
+  "title": "Our Friend Sleeps",
+  "theme": "jesus_calls_death_sleep",
+  "interestTags": [
+    "afterlife",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete how Jesus calmly described His friend Lazarus.",
+      "text": "Our friend Lazarus ____, but I go that I may ____ him up.",
+      "blank": [
+        "sleeps",
+        "wake"
+      ],
+      "options": [
+        "sleeps",
+        "wake",
+        "wanders",
+        "forget"
+      ]
+    }
+  },
+  "intro": "When Jesus spoke of His dear friend Lazarus who had died, He chose the gentlest word imaginable.",
+  "reflection": {
+    "wisdomLine": "To the One who holds the keys of life, death is only a sleep He can wake us from with a word.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "John 11:11",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 11:11}}"
+    },
+    "thinkAboutIt": "How does hearing Jesus call death \"sleep\" bring comfort to grief?",
+    "tellMeMore": {
+      "title": "Why sleep is such a kind picture",
+      "body": "When you fall asleep at night, the very next thing you know is morning. In Christ, loved ones rest peacefully until He wakes them."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

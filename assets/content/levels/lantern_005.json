@@ -1,0 +1,52 @@
+{
+  "id": "lan-005",
+  "stage": "lantern",
+  "title": "The Heart of the Story",
+  "theme": "god_so_loved",
+  "interestTags": [
+    "god",
+    "forgiveness"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete one of the most cherished sentences ever written.",
+      "text": "For God so ____ the world that He ____ His only begotten Son.",
+      "blank": [
+        "loved",
+        "gave"
+      ],
+      "options": [
+        "loved",
+        "gave",
+        "judged",
+        "forgot"
+      ]
+    }
+  },
+  "intro": "Here is the lantern at the center of the whole Bible — test it yourself.",
+  "reflection": {
+    "wisdomLine": "Love is not proven by distant words; God’s love is proven by what He willingly gave.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "John 3:16",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 3:16}}"
+    },
+    "thinkAboutIt": "Notice the word \"world\" — it includes you right where you are today.",
+    "tellMeMore": {
+      "title": "Love that acts",
+      "body": "John 3:16 shows God’s motive is never reluctant rescue; it is deep, self-giving love for every single person."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

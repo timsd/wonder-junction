@@ -1,0 +1,71 @@
+{
+  "id": "lan-003",
+  "stage": "lantern",
+  "title": "Remember to Rest",
+  "theme": "sabbath_commandment",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Connect each part of the Sabbath rhythm with what it restores.",
+      "left": [
+        "Six days of work",
+        "Seventh-day rest",
+        "Everyone rests",
+        "Creator remembered"
+      ],
+      "right": [
+        "Purposeful labor",
+        "Unhurried peace",
+        "Shared equality",
+        "Deep gratitude"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Only one commandment begins with the gentle word \"Remember.\"",
+  "reflection": {
+    "wisdomLine": "Sabbath rest protects every person — family, worker, and guest alike — from being reduced to a machine.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Exodus 20:8-11",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Exodus 20:8-11}}"
+    },
+    "thinkAboutIt": "What would one full day each week without work pressure do for your peace and relationships?",
+    "tellMeMore": {
+      "title": "Test it yourself",
+      "body": "Notice how Exodus 20:8-11 points straight back to Creation, inviting us to pause from Friday sunset to Saturday sunset to rest, worship, and reconnect."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

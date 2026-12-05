@@ -44,9 +44,17 @@ abstract final class AppwriteConfig {
     'PAYSTACK_PUBLIC_KEY',
     defaultValue: '',
   );
+  static const String paystackPaymentsProjectId = String.fromEnvironment(
+    'ALIVE_MAIN_PROJECT_ID',
+    defaultValue: '6a3bef53002f5090dedf',
+  );
+  static const String paystackPaymentsFunctionId = String.fromEnvironment(
+    'PAYSTACK_PAYMENTS_FUNCTION_ID',
+    defaultValue: 'paystack_payments',
+  );
   static const String paystackCallbackUrl = String.fromEnvironment(
     'PAYSTACK_CALLBACK_URL',
-    defaultValue: 'https://app.alivenigeria.org/payment/callback',
+    defaultValue: 'https://app.alivenigeria.org/donation.html?status=callback',
   );
   static const String paystackWebhookUrl = String.fromEnvironment(
     'PAYSTACK_WEBHOOK_URL',

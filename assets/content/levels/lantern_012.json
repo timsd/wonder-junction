@@ -1,0 +1,71 @@
+{
+  "id": "lan-012",
+  "stage": "lantern",
+  "title": "Restful Sleep Until Morning",
+  "theme": "state_of_the_dead",
+  "interestTags": [
+    "afterlife",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Compare fearful myths about death with Scripture’s calm picture of sleep.",
+      "left": [
+        "Restless ghost myth",
+        "Waiting in pain",
+        "Endless fear",
+        "Final darkness"
+      ],
+      "right": [
+        "Peaceful dreamless rest",
+        "No sorrow or awareness",
+        "Calm trust in God",
+        "Waking at His call"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Here is a surprising truth in Scripture that brings tremendous peace — test it yourself.",
+  "reflection": {
+    "wisdomLine": "The Bible describes death as a quiet, unconscious rest — no fear, no wandering, just peaceful sleep until the Lifegiver calls.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Ecclesiastes 9:5",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Ecclesiastes 9:5}}"
+    },
+    "thinkAboutIt": "What fear lifts when you see death as quiet sleep rather than restless wandering?",
+    "tellMeMore": {
+      "title": "Peaceful rest in God’s keeping",
+      "body": "Ecclesiastes 9:5 explains that the dead rest without awareness of pain or trouble, safely held in God’s memory until resurrection morning."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

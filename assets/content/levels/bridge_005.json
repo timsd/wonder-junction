@@ -1,0 +1,71 @@
+{
+  "id": "bri-005",
+  "stage": "bridge",
+  "title": "Fruit That Grows Gently",
+  "theme": "fruit_of_the_spirit",
+  "interestTags": [
+    "growth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Connect everyday challenges with the gentle fruit God grows inside us.",
+      "left": [
+        "Harsh words",
+        "Anxious rush",
+        "Bitter grudge",
+        "Short temper"
+      ],
+      "right": [
+        "Gentleness",
+        "Peace",
+        "Kindness",
+        "Patience"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Orchards never strain loudly to produce fruit — they stay rooted and grow steadily.",
+  "reflection": {
+    "wisdomLine": "Love, joy, peace, patience, kindness, and self-control are fruit grown through friendship with God, not forced perfection.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Galatians 5:22-23",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Galatians 5:22-23}}"
+    },
+    "thinkAboutIt": "Which fruit of the Spirit would make the biggest difference in your home this week?",
+    "tellMeMore": {
+      "title": "Growth takes seasons",
+      "body": "Calling these qualities \"fruit\" reminds us they grow naturally over time as we stay connected to Christ."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

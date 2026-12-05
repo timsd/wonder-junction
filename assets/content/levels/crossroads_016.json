@@ -1,0 +1,77 @@
+{
+  "id": "cro-016",
+  "stage": "crossroads",
+  "title": "Taste and See",
+  "theme": "experience_goodness",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Curiosity",
+          "matchSlot": "explore"
+        },
+        {
+          "label": "Doubt",
+          "matchSlot": "test"
+        },
+        {
+          "label": "Trust",
+          "matchSlot": "peace"
+        },
+        {
+          "label": "Wonder",
+          "matchSlot": "lantern"
+        }
+      ],
+      "slots": [
+        {
+          "id": "explore",
+          "label": "Open Look"
+        },
+        {
+          "id": "test",
+          "label": "Honest Test"
+        },
+        {
+          "id": "peace",
+          "label": "Quiet Proof"
+        },
+        {
+          "id": "lantern",
+          "label": "Lantern Ahead"
+        }
+      ]
+    }
+  },
+  "intro": "Reading a recipe is helpful, but tasting the bread is how you truly know.",
+  "reflection": {
+    "wisdomLine": "Here is what a wise person once invited: taste and see for yourself how good grace really is.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 34:8",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 34:8}}"
+    },
+    "thinkAboutIt": "As Crossroads opens toward the Lantern Line, what truth are you most curious to explore next?",
+    "tellMeMore": {
+      "title": "Ready for the Lantern Line",
+      "body": "You have walked through honest questions and everyday wisdom. Ahead on the Lantern Line, each light explores a core promise you can test directly in Scripture."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

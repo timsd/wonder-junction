@@ -1,0 +1,53 @@
+{
+  "id": "bri-004",
+  "stage": "bridge",
+  "title": "Turning Around Together",
+  "theme": "repentance_and_gift",
+  "interestTags": [
+    "forgiveness",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Repent,",
+        "and",
+        "let",
+        "every",
+        "one",
+        "of",
+        "you",
+        "be",
+        "baptized."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "The word \"repent\" simply means turning around toward home — and discovering grace already waiting.",
+  "reflection": {
+    "wisdomLine": "Turning toward God is met with two warm gifts: full forgiveness and the steady presence of the Holy Spirit.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Acts 2:38",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Acts 2:38}}"
+    },
+    "thinkAboutIt": "Notice you are never asked to change by sheer willpower — the Spirit walks with you.",
+    "tellMeMore": {
+      "title": "A promise for everyone",
+      "body": "When thousands asked \"What shall we do?\" in Acts 2, Peter pointed them to a simple turning of heart, baptism, and the gift of God’s Spirit."
+    }
+  },
+  "durationSec": 135,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

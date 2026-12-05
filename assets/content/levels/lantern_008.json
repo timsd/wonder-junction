@@ -1,0 +1,58 @@
+{
+  "id": "lan-008",
+  "stage": "lantern",
+  "title": "Loved Before We Fixed Ourselves",
+  "theme": "unconditional_love",
+  "interestTags": [
+    "forgiveness",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "A friend says, \"I want to come to God, but I need to fix all my bad habits first.\" How do you answer kindly?",
+      "choices": [
+        {
+          "text": "Share that nobody cleans up before going to a doctor — Jesus welcomes us as we are and heals us with Him",
+          "outcome": "Grace invites us in first, and transformation grows from being loved.",
+          "wise": true
+        },
+        {
+          "text": "Agree that they should wait until they are completely perfect",
+          "outcome": "Waiting for perfection before coming to love keeps the door closed forever.",
+          "wise": false
+        },
+        {
+          "text": "Tell them their habits do not matter at all",
+          "outcome": "Love accepts us as we are, and loves us too much to leave us stuck in hurt.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Nobody waits to be healthy before visiting a healer.",
+  "reflection": {
+    "wisdomLine": "God demonstrated His own love for us right in the middle of our imperfection.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Romans 5:8",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Romans 5:8}}"
+    },
+    "thinkAboutIt": "What changes when you know you are loved right now, not just in a future perfected version of yourself?",
+    "tellMeMore": {
+      "title": "Love goes first",
+      "body": "Romans 5:8 reminds us that Christ gave Himself while we were still struggling — proving God’s initiative always comes before our perfection."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

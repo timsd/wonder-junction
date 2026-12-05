@@ -7,7 +7,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
-import '../../core/config/appwrite_config.dart';
 import 'donation_service.dart';
 
 @immutable
@@ -46,40 +45,15 @@ const supportGiftTiers = <SupportGiftTier>[
   ),
 ];
 
-/// Payment / checkout router (`design-doc.md` §9).
-///
-/// Uses Paystack / ALIVE-NG donation checkout in Nigeria and store-compliant
-/// links elsewhere. Must be reviewed against Apple/Google rules before release.
+/// Launches the verified Paystack authorization URL returned by the server.
 abstract class SupportCheckoutLauncher {
-  Future<bool> startSupportGift({
-    required SupportGiftTier tier,
-    String? email,
-    String? reference,
-  });
+  Future<bool> openCheckoutUrl(Uri authorizationUrl);
 }
 
 class PaystackWebCheckoutLauncher implements SupportCheckoutLauncher {
   @override
-  Future<bool> startSupportGift({
-    required SupportGiftTier tier,
-    String? email,
-    String? reference,
-  }) async {
-    final baseUri = Uri.parse(AppwriteConfig.supportCheckoutUrl);
-    final uri = baseUri.replace(
-      queryParameters: {
-        ...baseUri.queryParameters,
-        'app': 'wonder_junction',
-        'tier': tier.id,
-        'amount_ngn': '${tier.amountNgn}',
-        if (reference != null && reference.trim().isNotEmpty)
-          'reference': reference.trim(),
-        if (AppwriteConfig.paystackCallbackUrl.isNotEmpty)
-          'callback_url': AppwriteConfig.paystackCallbackUrl,
-        if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
-      },
-    );
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<bool> openCheckoutUrl(Uri authorizationUrl) {
+    return launchUrl(authorizationUrl, mode: LaunchMode.externalApplication);
   }
 }
 
@@ -87,9 +61,23 @@ final supportCheckoutLauncherProvider = Provider<SupportCheckoutLauncher>((ref) 
   return PaystackWebCheckoutLauncher();
 });
 
+class _PendingCheckout {
+  const _PendingCheckout({
+    required this.tier,
+    required this.reference,
+    required this.email,
+  });
+
+  final SupportGiftTier tier;
+  final String reference;
+  final String email;
+}
+
 /// Quiet, optional "Support this project" screen (`design-doc.md` §9).
 ///
-/// Never gates gameplay and is never shown mid-puzzle.
+/// Initializes real Paystack checkout via ALIVE-NG's `paystack_payments`
+/// server function and records gifts ONLY after server-side Paystack
+/// verification returns `success`. Failed or cancelled attempts are never saved.
 class SupportProjectScreen extends ConsumerStatefulWidget {
   const SupportProjectScreen({super.key});
 
@@ -98,7 +86,8 @@ class SupportProjectScreen extends ConsumerStatefulWidget {
       _SupportProjectScreenState();
 }
 
-class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
+class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
+    with WidgetsBindingObserver {
   static const int _minCustomAmountNgn = 100;
 
   SupportGiftTier _selected = supportGiftTiers.first;
@@ -106,20 +95,32 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
   final _customAmountCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   bool _busy = false;
+  bool _verifying = false;
   String? _statusMessage;
+  bool _statusIsError = false;
+  _PendingCheckout? _pending;
   List<DonationRecord> _records = const [];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _records = ref.read(donationServiceProvider).records;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _customAmountCtrl.dispose();
     _emailCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _pending != null && !_verifying) {
+      unawaited(_verifyPending(autoTriggered: true));
+    }
   }
 
   int? get _parsedCustomAmount {
@@ -140,60 +141,158 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
     );
   }
 
+  bool get _hasValidEmail {
+    final e = _emailCtrl.text.trim();
+    return e.contains('@') && e.contains('.') && e.length >= 6;
+  }
+
   Future<void> _give() async {
-    if (_busy) return;
+    if (_busy || _verifying) return;
     final tier = _effectiveTier;
     if (tier == null) {
       setState(() {
+        _statusIsError = true;
         _statusMessage =
             'Please enter a custom amount of at least ₦$_minCustomAmountNgn.';
       });
       return;
     }
 
+    if (!_hasValidEmail) {
+      setState(() {
+        _statusIsError = true;
+        _statusMessage =
+            'Please enter a valid email address so Paystack can process checkout and send your receipt.';
+      });
+      return;
+    }
+
     setState(() {
       _busy = true;
-      _statusMessage = null;
+      _statusIsError = false;
+      _statusMessage = 'Starting secure Paystack checkout...';
     });
 
     final donations = ref.read(donationServiceProvider);
-    final record = await donations.recordInitiated(
-      tier,
-      email: _emailCtrl.text,
+    final gateway = ref.read(donationGatewayProvider);
+    final email = _emailCtrl.text.trim();
+    final refCode = donations.generateReference();
+
+    final init = await gateway.initializeCheckout(
+      tier: tier,
+      email: email,
+      reference: refCode,
     );
 
+    if (!mounted) return;
+    if (!init.ok || init.authorizationUrl == null) {
+      unawaited(ref.read(audioServiceProvider).play(WjSfx.tap));
+      setState(() {
+        _busy = false;
+        _statusIsError = true;
+        _statusMessage = init.errorMessage ??
+            'Could not start Paystack checkout right now. Nothing was charged or recorded.';
+      });
+      return;
+    }
+
     final launcher = ref.read(supportCheckoutLauncherProvider);
-    final launched = await launcher.startSupportGift(
-      tier: tier,
-      email: _emailCtrl.text,
-      reference: record.reference,
-    );
+    final launched =
+        await launcher.openCheckoutUrl(Uri.parse(init.authorizationUrl!));
     unawaited(
-      ref.read(audioServiceProvider).play(launched ? WjSfx.join : WjSfx.tap),
+      ref.read(audioServiceProvider).play(launched ? WjSfx.pick : WjSfx.tap),
     );
     if (!mounted) return;
+
+    if (!launched) {
+      setState(() {
+        _busy = false;
+        _statusIsError = true;
+        _statusMessage =
+            'Could not open your browser for Paystack checkout. Nothing was charged or recorded.';
+      });
+      return;
+    }
+
+    final activeRef = init.reference ?? refCode;
     setState(() {
       _busy = false;
-      _records = donations.records;
-      _statusMessage = launched
-          ? 'Gift reference ${record.reference} recorded. Your browser will open Paystack checkout; receipts are sent from ${AppwriteConfig.receiptSenderEmail}.'
-          : 'Gift reference ${record.reference} saved locally, though checkout could not open right now.';
+      _statusIsError = false;
+      _pending = _PendingCheckout(
+        tier: tier,
+        reference: activeRef,
+        email: email,
+      );
+      _statusMessage =
+          'Paystack checkout opened. Once you finish paying, return here and we will verify and record your gift.';
     });
   }
 
-  Future<void> _confirmGift(DonationRecord record) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    final donations = ref.read(donationServiceProvider);
-    await donations.markVerified(record.reference);
-    unawaited(ref.read(audioServiceProvider).play(WjSfx.join));
-    if (!mounted) return;
+  Future<void> _verifyPending({bool autoTriggered = false}) async {
+    final pending = _pending;
+    if (pending == null || _verifying) return;
+
     setState(() {
-      _busy = false;
-      _records = donations.records;
-      _statusMessage =
-          'Thank you! Gift ${record.reference} is now marked as recorded.';
+      _verifying = true;
+      _statusIsError = false;
+      _statusMessage = 'Checking payment status with Paystack...';
     });
+
+    final gateway = ref.read(donationGatewayProvider);
+    final donations = ref.read(donationServiceProvider);
+    final result = await gateway.verifyTransaction(pending.reference);
+    if (!mounted) return;
+
+    switch (result.state) {
+      case DonationVerifyState.verified:
+        final verifiedTier = result.amountNgn != null && result.amountNgn! > 0
+            ? SupportGiftTier(
+                id: pending.tier.id,
+                label: pending.tier.label,
+                amountNgn: result.amountNgn!,
+                subtitle: pending.tier.subtitle,
+              )
+            : pending.tier;
+        await donations.recordVerified(
+          verifiedTier,
+          reference: pending.reference,
+          email: pending.email,
+        );
+        unawaited(ref.read(audioServiceProvider).play(WjSfx.join));
+        if (!mounted) return;
+        setState(() {
+          _verifying = false;
+          _pending = null;
+          _records = donations.records;
+          _statusIsError = false;
+          _statusMessage =
+              'Thank you! Your gift of ₦${verifiedTier.amountNgn} (Ref: ${pending.reference}) is verified by Paystack and recorded.';
+        });
+      case DonationVerifyState.failed:
+        setState(() {
+          _verifying = false;
+          _pending = null;
+          _statusIsError = true;
+          _statusMessage = result.message ??
+              'This payment was cancelled or failed — nothing was recorded.';
+        });
+      case DonationVerifyState.pending:
+        setState(() {
+          _verifying = false;
+          _statusIsError = false;
+          _statusMessage = autoTriggered
+              ? 'Payment has not completed yet on Paystack. Tap "Verify payment" after completing checkout, or tap "Dismiss" if you cancelled.'
+              : (result.message ??
+                  'Payment is still pending on Paystack. Nothing has been recorded yet.');
+        });
+      case DonationVerifyState.error:
+        setState(() {
+          _verifying = false;
+          _statusIsError = true;
+          _statusMessage = result.message ??
+              'Could not check Paystack status right now. Tap "Verify payment" once online.';
+        });
+    }
   }
 
   Widget _buildOptionTile({
@@ -254,11 +353,13 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
   Widget build(BuildContext context) {
     final audio = ref.read(audioServiceProvider);
     final effectiveTier = _effectiveTier;
-    final buttonText = _useCustomAmount
-        ? (effectiveTier != null
-            ? 'Give Custom Gift (₦${effectiveTier.amountNgn})'
-            : 'Enter custom amount (min ₦$_minCustomAmountNgn)')
-        : 'Give ${_selected.label} (₦${_selected.amountNgn})';
+    final buttonText = _busy
+        ? 'Opening Paystack...'
+        : _useCustomAmount
+            ? (effectiveTier != null
+                ? 'Give Custom Gift (₦${effectiveTier.amountNgn})'
+                : 'Enter custom amount (min ₦$_minCustomAmountNgn)')
+            : 'Give ${_selected.label} (₦${_selected.amountNgn})';
 
     return Scaffold(
       body: WjBackground(
@@ -368,8 +469,10 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                               TextField(
                                 controller: _emailCtrl,
                                 keyboardType: TextInputType.emailAddress,
+                                onChanged: (_) => setState(() {}),
                                 decoration: const InputDecoration(
-                                  labelText: 'Email for receipt (optional)',
+                                  labelText: 'Email for Paystack receipt',
+                                  hintText: 'you@example.com',
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -378,7 +481,9 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: WjColors.gentle,
+                                    color: _statusIsError
+                                        ? const Color(0xFFFFF1F2)
+                                        : WjColors.gentle,
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: Text(
@@ -387,16 +492,77 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                                   ),
                                 ),
                               ],
+                              if (_pending != null) ...[
+                                const SizedBox(height: 14),
+                                Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: WjColors.gentle,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color:
+                                          WjColors.bgMid.withValues(alpha: 0.4),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        'Awaiting Paystack confirmation · ₦${_pending!.tier.amountNgn}',
+                                        style: WjTextStyles.body.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Ref: ${_pending!.reference}',
+                                        style: WjTextStyles.caption,
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: FilledButton(
+                                              onPressed: _verifying
+                                                  ? null
+                                                  : () => _verifyPending(),
+                                              child: Text(
+                                                _verifying
+                                                    ? 'Checking...'
+                                                    : 'Verify payment',
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          TextButton(
+                                            onPressed: _verifying
+                                                ? null
+                                                : () => setState(() {
+                                                      _pending = null;
+                                                      _statusIsError = false;
+                                                      _statusMessage =
+                                                          'Checkout dismissed. Nothing was recorded.';
+                                                    }),
+                                            child: const Text('Dismiss'),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 18),
                               FilledButton(
-                                onPressed: _busy || effectiveTier == null
-                                    ? null
-                                    : _give,
+                                onPressed:
+                                    _busy || _verifying || effectiveTier == null
+                                        ? null
+                                        : _give,
                                 child: Text(buttonText),
                               ),
                               const SizedBox(height: 12),
                               const Text(
-                                'Processed via Paystack for local currencies. Store-specific regional donation rules should be verified before App Store / Play Store submission.',
+                                '100% voluntary · Processed securely via Paystack. Only Paystack-verified gifts are recorded.',
                                 style: WjTextStyles.caption,
                               ),
                               if (_records.isNotEmpty) ...[
@@ -404,7 +570,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                                 const Divider(),
                                 const SizedBox(height: 10),
                                 Text(
-                                  'Recent gifts',
+                                  'Verified gifts',
                                   style: WjTextStyles.body.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -420,6 +586,12 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                                     ),
                                     child: Row(
                                       children: [
+                                        const Icon(
+                                          Icons.verified_rounded,
+                                          color: WjColors.bgMid,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 10),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -440,14 +612,6 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen> {
                                             ],
                                           ),
                                         ),
-                                        if (record.status ==
-                                            DonationStatus.initiated)
-                                          TextButton(
-                                            onPressed: _busy
-                                                ? null
-                                                : () => _confirmGift(record),
-                                            child: const Text('Confirm gift'),
-                                          ),
                                       ],
                                     ),
                                   ),

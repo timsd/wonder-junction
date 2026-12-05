@@ -1,0 +1,77 @@
+{
+  "id": "bri-014",
+  "stage": "bridge",
+  "title": "I Am With You Always",
+  "theme": "stepping_home",
+  "interestTags": [
+    "god",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Arrivals",
+          "matchSlot": "wonder"
+        },
+        {
+          "label": "Crossroads",
+          "matchSlot": "clarity"
+        },
+        {
+          "label": "Lantern",
+          "matchSlot": "truth"
+        },
+        {
+          "label": "Bridge",
+          "matchSlot": "home"
+        }
+      ],
+      "slots": [
+        {
+          "id": "wonder",
+          "label": "Quiet Wonder"
+        },
+        {
+          "id": "clarity",
+          "label": "Honest Clarity"
+        },
+        {
+          "id": "truth",
+          "label": "Bright Truth"
+        },
+        {
+          "id": "home",
+          "label": "Home Station"
+        }
+      ]
+    }
+  },
+  "intro": "Look back at how far you have walked — and ahead at Home Station glowing warmly.",
+  "reflection": {
+    "wisdomLine": "Whether you are ready for baptism, want to talk with a friend, or wish to keep walking gently, Jesus promises: I am with you always.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Matthew 28:19-20",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 28:19-20}}"
+    },
+    "thinkAboutIt": "As Home Station opens ahead, what next step feels most honest and peaceful for you?",
+    "tellMeMore": {
+      "title": "Welcome toward Home Station",
+      "body": "You have walked across every line of Wonder Junction. Ahead at Home Station, you can celebrate, ask questions, talk with the ALIVE-NG team, or explore Keepers of the Kingdom whenever you choose."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

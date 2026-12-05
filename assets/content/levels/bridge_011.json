@@ -1,0 +1,52 @@
+{
+  "id": "bri-011",
+  "stage": "bridge",
+  "title": "Staying Connected",
+  "theme": "abiding_in_christ",
+  "interestTags": [
+    "god",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete Jesus’ gentle image of staying close to Him.",
+      "text": "I am the ____, you are the ____.",
+      "blank": [
+        "vine",
+        "branches"
+      ],
+      "options": [
+        "vine",
+        "branches",
+        "storm",
+        "crowd"
+      ]
+    }
+  },
+  "intro": "A branch never has to panic about producing leaves — its only job is staying connected to the vine.",
+  "reflection": {
+    "wisdomLine": "Staying close to Jesus through quiet daily moments gives all the strength needed for real fruit.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "John 15:5",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 15:5}}"
+    },
+    "thinkAboutIt": "What five-minute daily rhythm helps you stay grounded and connected?",
+    "tellMeMore": {
+      "title": "Connection over striving",
+      "body": "John 15 invites us out of anxious self-improvement and into simple, ongoing friendship with Christ."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

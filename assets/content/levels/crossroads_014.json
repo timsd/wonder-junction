@@ -1,0 +1,47 @@
+{
+  "id": "cro-014",
+  "stage": "crossroads",
+  "title": "Running Down the Road",
+  "theme": "welcome_home",
+  "interestTags": [
+    "forgiveness",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "order",
+    "params": {
+      "prompt": "Trace the classic homecoming story in order.",
+      "steps": [
+        "A child wanders far and runs empty",
+        "They decide to turn back toward home",
+        "While still far off, the father sees them",
+        "He runs out and wraps them in a welcome embrace"
+      ]
+    }
+  },
+  "intro": "Even a rehearsed apology gets interrupted by open arms.",
+  "reflection": {
+    "wisdomLine": "You never have to clean yourself up completely before turning home; love meets you on the road.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Luke 15:20",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Luke 15:20}}"
+    },
+    "thinkAboutIt": "If you pictured welcome waiting for you instead of scolding, what would change?",
+    "tellMeMore": {
+      "title": "The father who ran",
+      "body": "In ancient times elders rarely ran in public, yet this story pictures a father running gladly to welcome someone home before they even finish apologizing."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

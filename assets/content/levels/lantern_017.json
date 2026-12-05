@@ -1,0 +1,58 @@
+{
+  "id": "lan-017",
+  "stage": "lantern",
+  "title": "Boldly to Grace",
+  "theme": "open_prayer",
+  "interestTags": [
+    "god",
+    "suffering"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "You feel too tired and messy to pray formal words at the end of a rough day.",
+      "choices": [
+        {
+          "text": "Speak plainly in a sentence — \"Lord, I am tired and need mercy tonight\"",
+          "outcome": "Prayer is a conversation with a loving Father, not a formal speech.",
+          "wise": true
+        },
+        {
+          "text": "Skip talking to God until you feel more spiritual next week",
+          "outcome": "Waiting until you feel strong misses the very throne of grace meant for moments of need.",
+          "wise": false
+        },
+        {
+          "text": "Recite complicated words you do not mean",
+          "outcome": "Honest, simple words reach heaven far faster than rehearsed formality.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "The throne of heaven is called a throne of grace — never a courtroom of cold rejection.",
+  "reflection": {
+    "wisdomLine": "You can come boldly in plain, honest prayer and find mercy and help right when you need it.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Hebrews 4:16",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Hebrews 4:16}}"
+    },
+    "thinkAboutIt": "What honest one-sentence prayer could you whisper right now?",
+    "tellMeMore": {
+      "title": "An open invitation",
+      "body": "Hebrews 4:16 reminds us that Jesus understands human weakness firsthand, so prayer is always met with empathy, not impatience."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

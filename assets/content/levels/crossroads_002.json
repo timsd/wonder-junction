@@ -1,0 +1,52 @@
+{
+  "id": "cro-002",
+  "stage": "crossroads",
+  "title": "Knock and See",
+  "theme": "curious_seeking",
+  "interestTags": [
+    "truth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete the well-known invitation.",
+      "text": "Ask, and it will be ____ to you; seek, and you will ____.",
+      "blank": [
+        "given",
+        "find"
+      ],
+      "options": [
+        "given",
+        "find",
+        "hidden",
+        "rushed"
+      ]
+    }
+  },
+  "intro": "Curiosity is never an interruption; it is how every real journey begins.",
+  "reflection": {
+    "wisdomLine": "Truth does not hide from people who knock with an open heart.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Matthew 7:7",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 7:7}}"
+    },
+    "thinkAboutIt": "What question have you been quietly carrying that you would love to explore honestly?",
+    "tellMeMore": {
+      "title": "Does asking really matter?",
+      "body": "An open door rewards the person who walks up to it. Genuine searching always leads further than silent assumption."
+    }
+  },
+  "durationSec": 120,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

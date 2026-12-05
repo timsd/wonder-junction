@@ -1,0 +1,52 @@
+{
+  "id": "lan-009",
+  "stage": "lantern",
+  "title": "The Way, the Truth, the Life",
+  "theme": "jesus_the_way",
+  "interestTags": [
+    "truth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete Jesus’ calm, clear words to His puzzled friends.",
+      "text": "I am the ____, the ____, and the life.",
+      "blank": [
+        "way",
+        "truth"
+      ],
+      "options": [
+        "way",
+        "truth",
+        "wall",
+        "maze"
+      ]
+    }
+  },
+  "intro": "When Thomas admitted he did not know the road, Jesus did not scold him — He became the road.",
+  "reflection": {
+    "wisdomLine": "Truth is not merely a cold textbook; in Jesus, truth has a voice, hands, and compassion.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "John 14:6",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 14:6}}"
+    },
+    "thinkAboutIt": "Which of those three words — Way, Truth, or Life — speaks most deeply to what you need right now?",
+    "tellMeMore": {
+      "title": "A Person, not a maze",
+      "body": "Jesus spoke these words to anxious disciples around a dinner table, reassuring them that knowing Him is knowing the Father’s heart."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "lan-001",
+  "stage": "lantern",
+  "title": "In the Beginning",
+  "theme": "creation_purpose",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete the opening words of Scripture.",
+      "text": "In the beginning ____ created the ____ and the earth.",
+      "blank": [
+        "God",
+        "heavens"
+      ],
+      "options": [
+        "God",
+        "heavens",
+        "chance",
+        "crowds"
+      ]
+    }
+  },
+  "intro": "Here is where Scripture begins — test it yourself.",
+  "reflection": {
+    "wisdomLine": "You are not an accidental spark in a cold universe; you were crafted on purpose by a loving Creator.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Genesis 1:1",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Genesis 1:1}}"
+    },
+    "thinkAboutIt": "How does knowing life began with intention change how you treat yourself today?",
+    "tellMeMore": {
+      "title": "Why Creation matters",
+      "body": "If the universe was spoken into being by love, then human dignity, beauty, and hope all have a solid foundation."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

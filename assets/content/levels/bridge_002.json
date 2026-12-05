@@ -1,0 +1,71 @@
+{
+  "id": "bri-002",
+  "stage": "bridge",
+  "title": "Made New",
+  "theme": "new_creation",
+  "interestTags": [
+    "forgiveness",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Connect old burdens with the fresh life Christ offers.",
+      "left": [
+        "Past regret",
+        "Old labels",
+        "Walking alone",
+        "Fear of tomorrow"
+      ],
+      "right": [
+        "Forgiven & clean",
+        "New identity",
+        "Adopted in love",
+        "Steady hope"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Your past chapters do not get to lock the door on who you are becoming.",
+  "reflection": {
+    "wisdomLine": "In Christ, a genuine new beginning is possible — old things pass away and life becomes new.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "2 Corinthians 5:17",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:2 Corinthians 5:17}}"
+    },
+    "thinkAboutIt": "What old label about yourself are you ready to leave behind on this bridge?",
+    "tellMeMore": {
+      "title": "A real fresh start",
+      "body": "2 Corinthians 5:17 celebrates that following Jesus is not merely patching up old habits — it is stepping into a brand-new chapter of grace."
+    }
+  },
+  "durationSec": 140,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

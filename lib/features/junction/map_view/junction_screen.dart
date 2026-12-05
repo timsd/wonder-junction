@@ -833,7 +833,20 @@ class StageWalksSheet extends StatelessWidget {
         'path' => Icons.route_rounded,
         'assembly' => Icons.text_fields_rounded,
         'scenario' => Icons.forum_rounded,
+        'connect' => Icons.hub_rounded,
+        'phrase' => Icons.auto_fix_high_rounded,
+        'order' => Icons.format_list_numbered_rounded,
         _ => Icons.extension_rounded,
+      };
+
+  String _labelForType(String t) => switch (t) {
+        'path' => 'PATH',
+        'assembly' => 'PHRASE BUILDER',
+        'scenario' => 'CHOICE',
+        'connect' => 'CONNECT PAIRS',
+        'phrase' => 'COMPLETE THOUGHT',
+        'order' => 'JOURNEY STEPS',
+        _ => t.toUpperCase(),
       };
 
   Widget _buildWalkTile(
@@ -893,7 +906,7 @@ class StageWalksSheet extends StatelessWidget {
         ],
       ),
       subtitle: Text(
-        '${lvl.puzzle.type.toUpperCase()} · ~${(lvl.durationSec / 60).round()} min',
+        '${_labelForType(lvl.puzzle.type)} · ~${(lvl.durationSec / 60).round()} min',
         style: WjTextStyles.caption,
       ),
       trailing: const Icon(

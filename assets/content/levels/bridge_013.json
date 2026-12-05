@@ -1,0 +1,58 @@
+{
+  "id": "bri-013",
+  "stage": "bridge",
+  "title": "A Gentle Knock",
+  "theme": "open_the_door",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "Jesus says, \"Behold, I stand at the door and knock.\" Why does He knock instead of forcing the door open?",
+      "choices": [
+        {
+          "text": "Because real love always respects our freedom and waits to be welcomed in",
+          "outcome": "Forced obedience is never love — Jesus waits politely for an open door.",
+          "wise": true
+        },
+        {
+          "text": "Because He is unsure whether He wants to come inside",
+          "outcome": "His knock shows eagerness to share a meal and friendship, never hesitation.",
+          "wise": false
+        },
+        {
+          "text": "Because only perfect homes deserve a visit",
+          "outcome": "He knocks right where we live today, bringing warmth into ordinary rooms.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Love never kicks a door down — it knocks softly and waits for your voice.",
+  "reflection": {
+    "wisdomLine": "The handle is on your side of the door; whenever you feel ready to open it, friendship awaits.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Revelation 3:20",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Revelation 3:20}}"
+    },
+    "thinkAboutIt": "Does your heart feel ready to welcome Jesus into the next chapter of your life?",
+    "tellMeMore": {
+      "title": "Sharing a table",
+      "body": "In ancient culture, sharing a meal meant deep peace and belonging. Revelation 3:20 pictures Jesus wanting personal friendship, not distant formality."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

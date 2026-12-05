@@ -13,20 +13,50 @@ import 'package:wonder_junction/features/support/donation_service.dart';
 import 'package:wonder_junction/features/support/support_project_screen.dart';
 
 class _RecordingCheckoutLauncher implements SupportCheckoutLauncher {
+  Uri? lastOpenedUrl;
+
+  @override
+  Future<bool> openCheckoutUrl(Uri authorizationUrl) async {
+    lastOpenedUrl = authorizationUrl;
+    return true;
+  }
+}
+
+class _FakeDonationGateway implements DonationGateway {
+  _FakeDonationGateway({
+    this.verifyState = DonationVerifyState.verified,
+  });
+
+  final DonationVerifyState verifyState;
   SupportGiftTier? lastTier;
   String? lastEmail;
   String? lastReference;
 
   @override
-  Future<bool> startSupportGift({
+  Future<CheckoutInitResult> initializeCheckout({
     required SupportGiftTier tier,
-    String? email,
-    String? reference,
+    required String email,
+    required String reference,
   }) async {
     lastTier = tier;
     lastEmail = email;
     lastReference = reference;
-    return true;
+    return CheckoutInitResult(
+      ok: true,
+      authorizationUrl: 'https://checkout.paystack.com/test-$reference',
+      reference: reference,
+    );
+  }
+
+  @override
+  Future<DonationVerifyResult> verifyTransaction(String reference) async {
+    return DonationVerifyResult(
+      state: verifyState,
+      amountNgn: lastTier?.amountNgn,
+      message: verifyState == DonationVerifyState.failed
+          ? 'Transaction failed on Paystack — nothing was recorded.'
+          : 'Verified',
+    );
   }
 }
 
@@ -78,7 +108,7 @@ void main() {
   });
 
   testWidgets(
-      'SupportProjectScreen lets player choose support tier and records gift',
+      'SupportProjectScreen records gift ONLY after Paystack verification succeeds',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -89,6 +119,7 @@ void main() {
       enablePlatformAudio: false,
     );
     final launcher = _RecordingCheckoutLauncher();
+    final gateway = _FakeDonationGateway(verifyState: DonationVerifyState.verified);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -96,6 +127,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           audioServiceProvider.overrideWithValue(testAudio),
           supportCheckoutLauncherProvider.overrideWithValue(launcher),
+          donationGatewayProvider.overrideWithValue(gateway),
         ],
         child: MaterialApp(
           theme: WjTheme.light(),
@@ -110,7 +142,7 @@ void main() {
     await tester.pump();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Email for receipt (optional)'),
+      find.widgetWithText(TextField, 'Email for Paystack receipt'),
       'supporter@example.com',
     );
     await tester.pump();
@@ -119,25 +151,77 @@ void main() {
     await tester.tap(find.text('Give Fellow Explorer Gift (₦1000)'));
     await tester.pumpAndSettle();
 
-    expect(launcher.lastTier?.id, 'support_fellow');
-    expect(launcher.lastEmail, 'supporter@example.com');
-    expect(launcher.lastReference, isNotNull);
-    expect(launcher.lastReference, startsWith('wj_'));
-    expect(find.textContaining('Paystack checkout'), findsOneWidget);
-    expect(find.text('Recent gifts'), findsOneWidget);
+    expect(gateway.lastTier?.id, 'support_fellow');
+    expect(gateway.lastEmail, 'supporter@example.com');
+    expect(gateway.lastReference, startsWith('WJ-'));
+    expect(
+      launcher.lastOpenedUrl.toString(),
+      startsWith('https://checkout.paystack.com/test-WJ-'),
+    );
 
+    // Nothing is recorded yet until Paystack verifies!
     final donationRepo = AppwriteDonationService(prefs: appPrefs, client: null);
-    expect(donationRepo.records.length, 1);
-    expect(donationRepo.records.first.tierId, 'support_fellow');
-    expect(donationRepo.records.first.status, DonationStatus.initiated);
-    expect(donationRepo.records.first.amountNgn, 1000);
+    expect(donationRepo.records, isEmpty);
 
-    await tester.ensureVisible(find.text('Confirm gift'));
-    await tester.tap(find.text('Confirm gift'));
+    await tester.ensureVisible(find.text('Verify payment'));
+    await tester.tap(find.text('Verify payment'));
     await tester.pumpAndSettle();
 
+    expect(donationRepo.records.length, 1);
+    expect(donationRepo.records.first.tierId, 'support_fellow');
     expect(donationRepo.records.first.status, DonationStatus.verified);
-    expect(find.textContaining('Recorded'), findsWidgets);
+    expect(donationRepo.records.first.amountNgn, 1000);
+    expect(find.text('Verified gifts'), findsOneWidget);
+  });
+
+  testWidgets(
+      'SupportProjectScreen NEVER records failed or cancelled Paystack transactions',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final testAudio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+    final launcher = _RecordingCheckoutLauncher();
+    final gateway = _FakeDonationGateway(verifyState: DonationVerifyState.failed);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          audioServiceProvider.overrideWithValue(testAudio),
+          supportCheckoutLauncherProvider.overrideWithValue(launcher),
+          donationGatewayProvider.overrideWithValue(gateway),
+        ],
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: const SupportProjectScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Email for Paystack receipt'),
+      'donor@example.com',
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Give Small Support Gift (₦500)'));
+    await tester.tap(find.text('Give Small Support Gift (₦500)'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Verify payment'));
+    await tester.tap(find.text('Verify payment'));
+    await tester.pumpAndSettle();
+
+    final donationRepo = AppwriteDonationService(prefs: appPrefs, client: null);
+    expect(donationRepo.records, isEmpty);
+    expect(find.text('Verified gifts'), findsNothing);
+    expect(find.textContaining('nothing was recorded'), findsOneWidget);
   });
 
   testWidgets('SupportProjectScreen supports entering a custom amount',
@@ -151,6 +235,7 @@ void main() {
       enablePlatformAudio: false,
     );
     final launcher = _RecordingCheckoutLauncher();
+    final gateway = _FakeDonationGateway(verifyState: DonationVerifyState.verified);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -158,6 +243,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           audioServiceProvider.overrideWithValue(testAudio),
           supportCheckoutLauncherProvider.overrideWithValue(launcher),
+          donationGatewayProvider.overrideWithValue(gateway),
         ],
         child: MaterialApp(
           theme: WjTheme.light(),
@@ -175,14 +261,22 @@ void main() {
       find.widgetWithText(TextField, 'Custom amount (₦)'),
       '2500',
     );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Email for Paystack receipt'),
+      'custom@example.com',
+    );
     await tester.pump();
 
     await tester.ensureVisible(find.text('Give Custom Gift (₦2500)'));
     await tester.tap(find.text('Give Custom Gift (₦2500)'));
     await tester.pumpAndSettle();
 
-    expect(launcher.lastTier?.id, 'support_custom');
-    expect(launcher.lastTier?.amountNgn, 2500);
+    await tester.ensureVisible(find.text('Verify payment'));
+    await tester.tap(find.text('Verify payment'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.lastTier?.id, 'support_custom');
+    expect(gateway.lastTier?.amountNgn, 2500);
     final donationRepo = AppwriteDonationService(prefs: appPrefs, client: null);
     expect(donationRepo.records.length, 1);
     expect(donationRepo.records.first.tierId, 'support_custom');

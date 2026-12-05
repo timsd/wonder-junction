@@ -1,0 +1,58 @@
+{
+  "id": "cro-004",
+  "stage": "crossroads",
+  "title": "Truth That Stands",
+  "theme": "integrity_and_honesty",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "A coworker takes credit for part of your work, and your manager asks what happened in front of the team.",
+      "choices": [
+        {
+          "text": "Speak calmly and truthfully about what each person contributed, without shaming them",
+          "outcome": "Clear honesty protects trust without turning the room into a battlefield.",
+          "wise": true
+        },
+        {
+          "text": "Embarrass them loudly so everyone sees they were wrong",
+          "outcome": "Winning an argument loudly can bruise relationships you still need to heal.",
+          "wise": false
+        },
+        {
+          "text": "Say nothing now, then complain bitterly behind their back later",
+          "outcome": "Quiet resentment grows heavier when honesty is avoided.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "Honesty can be both firm and remarkably kind.",
+  "reflection": {
+    "wisdomLine": "Truthfulness builds a steady life that never has to look over its shoulder.",
+    "attribution": "wise_saying",
+    "verse": {
+      "ref": "Proverbs 12:22",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Proverbs 12:22}}"
+    },
+    "thinkAboutIt": "Where does plain, calm honesty protect peace in your daily life?",
+    "tellMeMore": {
+      "title": "Why honesty brings rest",
+      "body": "Keeping up pretenses is exhausting. Speaking truthfully with kindness leaves your mind uncluttered and your relationships trustworthy."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

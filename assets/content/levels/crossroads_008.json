@@ -1,0 +1,53 @@
+{
+  "id": "cro-008",
+  "stage": "crossroads",
+  "title": "Slow to Anger",
+  "theme": "mercy_and_patience",
+  "interestTags": [
+    "forgiveness",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Merciful",
+        "and",
+        "gracious,",
+        "slow",
+        "to",
+        "anger,",
+        "abounding",
+        "in",
+        "mercy."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Many people picture God as impatient — yet ancient wisdom paints a far gentler portrait.",
+  "reflection": {
+    "wisdomLine": "True strength is never quick to explode; it is patient, compassionate, and generous with mercy.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "Psalm 103:8",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 103:8}}"
+    },
+    "thinkAboutIt": "How does picturing patience instead of anger change how you view God?",
+    "tellMeMore": {
+      "title": "A kinder picture of authority",
+      "body": "Where human impatience often gives up on people quickly, mercy keeps the door open long enough for real healing."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

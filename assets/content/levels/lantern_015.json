@@ -1,0 +1,71 @@
+{
+  "id": "lan-015",
+  "stage": "lantern",
+  "title": "The Law of Love",
+  "theme": "law_is_love",
+  "interestTags": [
+    "truth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "See how God’s principles are simply love written down.",
+      "left": [
+        "Love God wholly",
+        "Respect parents",
+        "Speak truth",
+        "Protect life & loyalty"
+      ],
+      "right": [
+        "Faithful worship & rest",
+        "Honor family",
+        "Build community trust",
+        "Guard every neighbor"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Asked to sum up every commandment, Jesus reduced it all to one unmistakable word: love.",
+  "reflection": {
+    "wisdomLine": "God’s guidelines are not arbitrary fences; they are guardrails of love protecting our relationship with Him and each other.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Matthew 22:37-39",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 22:37-39}}"
+    },
+    "thinkAboutIt": "How does viewing God’s law as love’s blueprint change how it feels?",
+    "tellMeMore": {
+      "title": "Two halves of one whole",
+      "body": "The first four commandments show how to love God with loyalty and rest; the next six show how to love our neighbor with respect, faithfulness, and honesty."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

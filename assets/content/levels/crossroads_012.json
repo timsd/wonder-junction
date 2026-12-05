@@ -1,0 +1,71 @@
+{
+  "id": "cro-012",
+  "stage": "crossroads",
+  "title": "Stepping Into Our Neighborhood",
+  "theme": "grace_and_truth_near",
+  "interestTags": [
+    "god",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Match what people often fear about heaven with what grace shows instead.",
+      "left": [
+        "Distant judge",
+        "Cold rules",
+        "Hidden mystery",
+        "Earning favor"
+      ],
+      "right": [
+        "Moved in nearby",
+        "Full of grace",
+        "Clear truth",
+        "Free gift"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "Real love does not shout instructions from far away — it steps down onto the dusty road beside us.",
+  "reflection": {
+    "wisdomLine": "Grace and truth belong together: grace without truth drifts, and truth without grace wounds.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "John 1:14",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:John 1:14}}"
+    },
+    "thinkAboutIt": "Where have you seen grace and truth balanced warmly in someone you admire?",
+    "tellMeMore": {
+      "title": "Near, not far off",
+      "body": "The heart of the story is not humanity climbing endlessly upward, but love coming close to dwell among ordinary people."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/audio/audio_service.dart';
+import '../complete_phrase/complete_phrase_engine.dart';
+import '../connect_pair/connect_pair_engine.dart';
 import '../path_puzzle/path_puzzle_engine.dart';
 import '../scenario_choice/scenario_choice_engine.dart';
+import '../sequence_order/sequence_order_engine.dart';
 import '../word_assembly/word_assembly_engine.dart';
 import 'puzzle_controller.dart';
 import 'puzzle_engine.dart';
@@ -15,6 +18,9 @@ final puzzleRegistryProvider = Provider<Map<String, PuzzleEngine>>((ref) {
     PathPuzzleEngine(),
     WordAssemblyEngine(),
     ScenarioChoiceEngine(),
+    ConnectPairEngine(),
+    CompletePhraseEngine(),
+    SequenceOrderEngine(),
   ];
   return {for (final e in engines) e.type: e};
 });

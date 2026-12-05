@@ -1,0 +1,52 @@
+{
+  "id": "bri-001",
+  "stage": "bridge",
+  "title": "Strong and Courageous",
+  "theme": "courage_to_step",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete the promise given right before crossing the river.",
+      "text": "Be strong and of good ____; do not be ____, for the Lord your God is with you.",
+      "blank": [
+        "courage",
+        "afraid"
+      ],
+      "options": [
+        "courage",
+        "afraid",
+        "hurry",
+        "silent"
+      ]
+    }
+  },
+  "intro": "Knowing the truth is the Lantern; stepping onto the road is the Bridge.",
+  "reflection": {
+    "wisdomLine": "Courage does not mean never feeling nervous — it means taking the next step knowing God walks beside you.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Joshua 1:9",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Joshua 1:9}}"
+    },
+    "thinkAboutIt": "Where is a small, faithful step calling for courage in your life right now?",
+    "tellMeMore": {
+      "title": "Never walking alone",
+      "body": "Joshua stood at the edge of a big transition, and God’s reassurance was not \"you are superhuman,\" but simply \"I am with you wherever you go.\""
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

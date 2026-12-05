@@ -1,0 +1,58 @@
+{
+  "id": "bri-006",
+  "stage": "bridge",
+  "title": "Better Together",
+  "theme": "community_fellowship",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "scenario",
+    "params": {
+      "prompt": "You have been exploring faith quietly on your own and wonder if connecting with a local church family really matters.",
+      "choices": [
+        {
+          "text": "Visit warmly at your own pace — embers glow longer together than alone",
+          "outcome": "Healthy community gives encouragement, friendship, and support on tough weeks.",
+          "wise": true
+        },
+        {
+          "text": "Stay completely isolated forever so nobody knows your questions",
+          "outcome": "Walking completely alone makes heavy seasons harder than they need to be.",
+          "wise": false
+        },
+        {
+          "text": "Rush in expecting every person in church to be flawless",
+          "outcome": "Churches are hospitals for growing people, not museums of perfection.",
+          "wise": false
+        }
+      ]
+    }
+  },
+  "intro": "A single coal cools quickly by itself, but together the fire stays warm.",
+  "reflection": {
+    "wisdomLine": "Faith was meant to be shared in encouraging community — spurring one another toward love and good deeds.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Hebrews 10:24-25",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Hebrews 10:24-25}}"
+    },
+    "thinkAboutIt": "What kind of welcoming community helps you feel safe to grow?",
+    "tellMeMore": {
+      "title": "Walking with friends",
+      "body": "Hebrews 10:24-25 encourages gathering not out of obligation, but so we can lift each other up with love and kindness."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

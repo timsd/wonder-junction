@@ -1,0 +1,52 @@
+{
+  "id": "bri-009",
+  "stage": "bridge",
+  "title": "Create in Me a Clean Heart",
+  "theme": "renewed_heart",
+  "interestTags": [
+    "forgiveness",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "Create",
+        "in",
+        "me",
+        "a",
+        "clean",
+        "heart,",
+        "O",
+        "God."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Only the Creator can remake a weary heart from the inside out.",
+  "reflection": {
+    "wisdomLine": "When we ask God for a clean heart and a steady spirit, He delights in renewing us from within.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Psalm 51:10",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Psalm 51:10}}"
+    },
+    "thinkAboutIt": "Notice the word \"create\" — the same Maker who shaped the stars gladly renews our hearts.",
+    "tellMeMore": {
+      "title": "A prayer for any day",
+      "body": "David prayed Psalm 51:10 after his deepest failure, discovering that God values an honest, humble heart above flawless appearances."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

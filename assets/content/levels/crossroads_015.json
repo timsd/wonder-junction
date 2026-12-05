@@ -1,0 +1,52 @@
+{
+  "id": "cro-015",
+  "stage": "crossroads",
+  "title": "Test Everything Carefully",
+  "theme": "testing_truth",
+  "interestTags": [
+    "truth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete this honest rule for discernment.",
+      "text": "Test all ____; hold fast what is ____.",
+      "blank": [
+        "things",
+        "good"
+      ],
+      "options": [
+        "things",
+        "good",
+        "rumors",
+        "loud"
+      ]
+    }
+  },
+  "intro": "Blind belief is never asked of you — careful testing is encouraged.",
+  "reflection": {
+    "wisdomLine": "Real truth welcomes inspection; test everything gently and keep what proves good.",
+    "attribution": "good_book",
+    "verse": {
+      "ref": "1 Thessalonians 5:21",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 Thessalonians 5:21}}"
+    },
+    "thinkAboutIt": "What idea have you accepted without testing, or rejected without really examining?",
+    "tellMeMore": {
+      "title": "Why test it yourself?",
+      "body": "Conviction that lasts comes from examining ideas personally, not from pressure. Good seed proves itself in the fruit it bears."
+    }
+  },
+  "durationSec": 125,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

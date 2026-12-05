@@ -1,0 +1,77 @@
+{
+  "id": "lan-018",
+  "stage": "lantern",
+  "title": "Caring for the Temple",
+  "theme": "wholeness_and_health",
+  "interestTags": [
+    "growth",
+    "god"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Fresh Water",
+          "matchSlot": "body"
+        },
+        {
+          "label": "Restful Sleep",
+          "matchSlot": "mind"
+        },
+        {
+          "label": "Kind Habits",
+          "matchSlot": "strength"
+        },
+        {
+          "label": "Gratitude",
+          "matchSlot": "spirit"
+        }
+      ],
+      "slots": [
+        {
+          "id": "body",
+          "label": "Healthy Body"
+        },
+        {
+          "id": "mind",
+          "label": "Clear Mind"
+        },
+        {
+          "id": "strength",
+          "label": "Daily Energy"
+        },
+        {
+          "id": "spirit",
+          "label": "Peaceful Spirit"
+        }
+      ]
+    }
+  },
+  "intro": "Body, mind, and spirit are woven together — caring for your health honors the One who made you.",
+  "reflection": {
+    "wisdomLine": "Your body is valued as a living temple; simple choices like rest, water, and clean habits nurture a clear mind.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "1 Corinthians 6:19-20",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 Corinthians 6:19-20}}"
+    },
+    "thinkAboutIt": "What one small healthy habit could you choose kindly for your body this week?",
+    "tellMeMore": {
+      "title": "Wholeness matters to God",
+      "body": "Caring for physical and mental health is not vanity — it is grateful stewardship of the life God entrusted to us."
+    }
+  },
+  "durationSec": 150,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

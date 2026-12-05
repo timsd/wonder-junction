@@ -1,0 +1,71 @@
+{
+  "id": "lan-006",
+  "stage": "lantern",
+  "title": "A Gift, Not a Wage",
+  "theme": "saved_by_grace",
+  "interestTags": [
+    "forgiveness",
+    "truth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "connect",
+    "params": {
+      "prompt": "Connect earning versus grace to see why grace brings real rest.",
+      "left": [
+        "Trying to earn love",
+        "Receiving grace",
+        "Good works after grace",
+        "Boasting"
+      ],
+      "right": [
+        "Endless exhaustion",
+        "Free gift of God",
+        "Grateful overflow",
+        "Replaced by humility"
+      ],
+      "pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  "intro": "You cannot buy a sunrise, and you do not have to earn God’s mercy.",
+  "reflection": {
+    "wisdomLine": "Grace means we do good out of gratitude and love — never out of fear of not measuring up.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Ephesians 2:8-9",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Ephesians 2:8-9}}"
+    },
+    "thinkAboutIt": "What relief comes when you stop trying to earn love and receive it as a gift?",
+    "tellMeMore": {
+      "title": "Why grace changes everything",
+      "body": "When acceptance is a gift received by faith, obedience stops being anxious bargaining and becomes joyful friendship."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

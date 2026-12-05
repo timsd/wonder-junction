@@ -1,0 +1,77 @@
+{
+  "id": "bri-008",
+  "stage": "bridge",
+  "title": "Wholehearted Work",
+  "theme": "daily_stewardship",
+  "interestTags": [
+    "growth",
+    "honesty"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "path",
+    "params": {
+      "order": "free",
+      "figures": [
+        {
+          "label": "Study",
+          "matchSlot": "care"
+        },
+        {
+          "label": "Work",
+          "matchSlot": "honesty"
+        },
+        {
+          "label": "Home",
+          "matchSlot": "warmth"
+        },
+        {
+          "label": "Service",
+          "matchSlot": "joy"
+        }
+      ],
+      "slots": [
+        {
+          "id": "care",
+          "label": "Quiet Care"
+        },
+        {
+          "id": "honesty",
+          "label": "True Integrity"
+        },
+        {
+          "id": "warmth",
+          "label": "Gentle Warmth"
+        },
+        {
+          "id": "joy",
+          "label": "Glad Heart"
+        }
+      ]
+    }
+  },
+  "intro": "Faith is not only for Saturday mornings — it transforms ordinary Monday tasks too.",
+  "reflection": {
+    "wisdomLine": "Whatever you put your hand to, doing it heartily with care and honesty turns daily work into gratitude.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Colossians 3:23",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Colossians 3:23}}"
+    },
+    "thinkAboutIt": "What ordinary task today can you approach with fresh purpose?",
+    "tellMeMore": {
+      "title": "Sacred everyday life",
+      "body": "Colossians 3:23 reminds us that caring for a family, studying well, or serving customers faithfully all matter deeply to God."
+    }
+  },
+  "durationSec": 145,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

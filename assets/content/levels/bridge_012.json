@@ -1,0 +1,52 @@
+{
+  "id": "bri-012",
+  "stage": "bridge",
+  "title": "Because He First Loved Us",
+  "theme": "responding_to_love",
+  "interestTags": [
+    "god",
+    "forgiveness"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "assembly",
+    "params": {
+      "words": [
+        "We",
+        "love",
+        "Him",
+        "because",
+        "He",
+        "first",
+        "loved",
+        "us."
+      ],
+      "shuffle": true,
+      "hintAfterMisses": 3
+    }
+  },
+  "intro": "Every step we take toward God is simply an echo of His love reaching toward us first.",
+  "reflection": {
+    "wisdomLine": "True devotion is never driven by fear — it is simply loving back the One who loved us first.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "1 John 4:19",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:1 John 4:19}}"
+    },
+    "thinkAboutIt": "Where have you sensed God’s quiet kindness along your journey so far?",
+    "tellMeMore": {
+      "title": "Love starts with Him",
+      "body": "1 John 4:19 puts the entire Gospel in eight simple words: God took the first step, and our response is freely chosen love."
+    }
+  },
+  "durationSec": 120,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}

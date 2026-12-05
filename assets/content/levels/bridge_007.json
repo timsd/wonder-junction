@@ -1,0 +1,52 @@
+{
+  "id": "bri-007",
+  "stage": "bridge",
+  "title": "A Quiet Light",
+  "theme": "shining_kindly",
+  "interestTags": [
+    "honesty",
+    "growth"
+  ],
+  "lanes": [
+    "all"
+  ],
+  "puzzle": {
+    "type": "phrase",
+    "params": {
+      "prompt": "Complete Jesus’ encouraging picture of everyday influence.",
+      "text": "Let your ____ so shine before others, that they may see your ____ works.",
+      "blank": [
+        "light",
+        "good"
+      ],
+      "options": [
+        "light",
+        "good",
+        "anger",
+        "loud"
+      ]
+    }
+  },
+  "intro": "A lamp never shouts to prove it is shining — it simply lights the room.",
+  "reflection": {
+    "wisdomLine": "Everyday honesty, warmth, and service speak louder about God’s goodness than any argument.",
+    "attribution": "scripture",
+    "verse": {
+      "ref": "Matthew 5:14-16",
+      "translation": "NKJV",
+      "textKey": "{{NKJV:Matthew 5:14-16}}"
+    },
+    "thinkAboutIt": "What small act of kindness could brighten someone’s day tomorrow?",
+    "tellMeMore": {
+      "title": "Light is quiet",
+      "body": "You do not have to be famous to shine; steady integrity in ordinary work and friendships points people naturally toward hope."
+    }
+  },
+  "durationSec": 130,
+  "review": {
+    "theology": "pending",
+    "culture": "pending",
+    "by": null,
+    "date": null
+  }
+}
