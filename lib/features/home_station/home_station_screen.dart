@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/config/appwrite_config.dart';
+import '../../core/storage/local_profile.dart';
+import '../decision/open_the_door_screen.dart';
 import '../followup/followup_flow.dart';
 import '../followup/followup_models.dart';
 import '../followup/followup_service.dart';
@@ -67,6 +69,8 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
   @override
   Widget build(BuildContext context) {
     final audio = ref.read(audioServiceProvider);
+    final profile = ref.watch(localProfileProvider);
+    final surrenderedAt = profile?.surrenderedAt;
     final receipt = ref.watch(followupServiceProvider).currentReceipt;
     final handoff = widget.stage.handoff ??
         const StageHandoff(app: 'Keepers of the Kingdom', storeUrl: 'TBD');
@@ -146,6 +150,64 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
                                   const Text(
                                     'You have walked every line of Wonder Junction. Your daily devotional and every puzzle stay open whenever you want a quiet moment.',
                                     style: WjTextStyles.body,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        surrenderedAt != null
+                                            ? Icons.favorite_rounded
+                                            : Icons.wb_twilight_rounded,
+                                        color: WjColors.bgMid,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          surrenderedAt != null
+                                              ? 'You chose to follow Jesus'
+                                              : 'Open the Door — A Quiet Prayer',
+                                          style: WjTextStyles.title,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    surrenderedAt != null
+                                        ? 'You prayed to open your heart to Jesus. Whenever you feel ready, baptism below is a joyful next step to celebrate your new life.'
+                                        : 'Before deciding on baptism, take a quiet private moment to confess your sin honestly and invite Jesus to lead your life.',
+                                    style: WjTextStyles.body,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      unawaited(audio.play(WjSfx.tap));
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              const OpenTheDoorScreen(),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(
+                                      Icons.wb_twilight_rounded,
+                                      color: WjColors.bgMid,
+                                    ),
+                                    label: Text(
+                                      surrenderedAt != null
+                                          ? 'Revisit the prayer'
+                                          : 'Pause & pray with God first',
+                                    ),
                                   ),
                                 ],
                               ),

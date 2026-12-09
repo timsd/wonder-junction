@@ -30,6 +30,7 @@ class LocalProfile {
     this.syncConsent = false,
     this.contactConsent = false,
     this.contactWithdrawnAt,
+    this.surrenderedAt,
   });
 
   final String id;
@@ -47,6 +48,7 @@ class LocalProfile {
   final bool syncConsent;
   final bool contactConsent;
   final DateTime? contactWithdrawnAt;
+  final DateTime? surrenderedAt;
 
   int get totalLevelsCompleted =>
       levelsPlayed.values.fold<int>(0, (sum, n) => sum + n);
@@ -68,6 +70,7 @@ class LocalProfile {
     bool? syncConsent,
     bool? contactConsent,
     DateTime? contactWithdrawnAt,
+    DateTime? surrenderedAt,
   }) {
     return LocalProfile(
       id: id,
@@ -87,6 +90,7 @@ class LocalProfile {
       syncConsent: syncConsent ?? this.syncConsent,
       contactConsent: contactConsent ?? this.contactConsent,
       contactWithdrawnAt: contactWithdrawnAt ?? this.contactWithdrawnAt,
+      surrenderedAt: surrenderedAt ?? this.surrenderedAt,
     );
   }
 
@@ -108,6 +112,7 @@ class LocalProfile {
         'syncConsent': syncConsent,
         'contactConsent': contactConsent,
         'contactWithdrawnAt': contactWithdrawnAt?.toIso8601String(),
+        'surrenderedAt': surrenderedAt?.toIso8601String(),
       };
 
   factory LocalProfile.fromJson(Map<String, dynamic> json) {
@@ -147,6 +152,8 @@ class LocalProfile {
       contactConsent: json['contactConsent'] as bool? ?? false,
       contactWithdrawnAt:
           DateTime.tryParse(json['contactWithdrawnAt'] as String? ?? ''),
+      surrenderedAt:
+          DateTime.tryParse(json['surrenderedAt'] as String? ?? ''),
     );
   }
 }
@@ -340,6 +347,16 @@ class LocalProfileNotifier extends Notifier<LocalProfile?> {
       lane: lane ?? current.lane,
       confidence: lane != null ? 1.0 : current.confidence,
       stageId: nextStage,
+    );
+    await ref.read(profileRepositoryProvider).save(next);
+    state = next;
+  }
+
+  Future<void> recordPersonalSurrender({DateTime? now}) async {
+    final current = state;
+    if (current == null) return;
+    final next = current.copyWith(
+      surrenderedAt: (now ?? DateTime.now()).toUtc(),
     );
     await ref.read(profileRepositoryProvider).save(next);
     state = next;

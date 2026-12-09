@@ -11,44 +11,33 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Troubled Heart",
-          "matchSlot": "peace"
-        },
-        {
-          "label": "Long Wait",
-          "matchSlot": "promise"
-        },
-        {
-          "label": "Goodbye",
-          "matchSlot": "reunion"
-        },
-        {
-          "label": "Traveler",
-          "matchSlot": "home"
-        }
+      "prompt": "Walk the promised road from Start to Home, gathering Peace, Promise, and Reunion.",
+      "gridSize": 4,
+      "start": 0,
+      "goal": 15,
+      "startLabel": "Start",
+      "goalLabel": "Home",
+      "blocked": [
+        1,
+        7,
+        8,
+        12
       ],
-      "slots": [
-        {
-          "id": "peace",
-          "label": "Steady Peace"
-        },
-        {
-          "id": "promise",
-          "label": "Sure Promise"
-        },
-        {
-          "id": "reunion",
-          "label": "Joyful Reunion"
-        },
-        {
-          "id": "home",
-          "label": "Prepared Home"
-        }
+      "virtues": {
+        "4": "Peace",
+        "6": "Promise",
+        "14": "Reunion"
+      },
+      "solution": [
+        0,
+        4,
+        5,
+        6,
+        10,
+        14,
+        15
       ]
     }
   },

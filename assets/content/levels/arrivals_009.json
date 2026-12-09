@@ -11,35 +11,35 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "sort",
     "params": {
-      "order": "free",
-      "figures": [
+      "prompt": "Sort what clouds the path vs. what lights the next step.",
+      "leftLabel": "Set Down",
+      "rightLabel": "Carry Forward",
+      "cards": [
         {
-          "label": "Darkness",
-          "matchSlot": "lamp"
+          "text": "Panic over next year",
+          "bucket": "left"
         },
         {
-          "label": "Confusion",
-          "matchSlot": "clarity"
+          "text": "Focus on today’s honest step",
+          "bucket": "right"
         },
         {
-          "label": "Stumble",
-          "matchSlot": "footing"
-        }
-      ],
-      "slots": [
-        {
-          "id": "lamp",
-          "label": "Lamp"
+          "text": "Comparing your pace to strangers",
+          "bucket": "left"
         },
         {
-          "id": "clarity",
-          "label": "Clarity"
+          "text": "Asking for clear wisdom",
+          "bucket": "right"
         },
         {
-          "id": "footing",
-          "label": "Sure Step"
+          "text": "Rushing without pausing",
+          "bucket": "left"
+        },
+        {
+          "text": "Walking by steady light",
+          "bucket": "right"
         }
       ]
     }

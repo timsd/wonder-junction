@@ -154,14 +154,76 @@ export default async ({ req, res, log, error }) => {
     const body = typeof req.body === 'string' && req.body.trim()
       ? JSON.parse(req.body)
       : (req.body || {});
+    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT || process.env.APPWRITE_ENDPOINT;
+    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID || process.env.APPWRITE_PROJECT_ID;
+    const apiKey = req.headers['x-appwrite-key'] || process.env.APPWRITE_API_KEY;
+
+    // Anonymous celebration push to AMTC Directors & Admins when someone prays
+    // "Open the Door" to follow Jesus (zero PII transmitted).
+    if (body.type === 'open_the_door_prayer') {
+      const pushEndpoint = (process.env.ALIVE_MAIN_ENDPOINT || endpoint || '').replace(/\/v1\/?$/, '');
+      const pushProjectId = process.env.ALIVE_MAIN_PROJECT_ID || projectId;
+      const pushApiKey = process.env.ALIVE_MAIN_API_KEY || apiKey;
+      const pushDatabaseId = process.env.ALIVE_MAIN_DATABASE_ID || '';
+
+      if (!pushEndpoint || !pushProjectId || !pushApiKey) {
+        return res.json({ ok: false, error: 'Push project credentials missing' }, 500);
+      }
+
+      const configuredTopics = String(process.env.FOLLOWUP_PUSH_TOPICS || 'admins,directors')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const users = await discoverAdminAndAmtcUsers({
+        baseUrl: pushEndpoint,
+        projectId: pushProjectId,
+        apiKey: pushApiKey,
+        databaseId: pushDatabaseId,
+        log,
+      });
+
+      const pushRes = await fetch(`${pushEndpoint}/v1/messaging/messages/push`, {
+        method: 'POST',
+        headers: {
+          'X-Appwrite-Project': pushProjectId,
+          'X-Appwrite-Key': pushApiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messageId: uniqueId(),
+          title: 'Praise God! Someone opened the door to Jesus',
+          body: 'A Wonder Junction player just prayed the Open the Door prayer to follow Jesus. Pause and lift them up in prayer right now.',
+          topics: configuredTopics,
+          users,
+          targets: [],
+          data: {
+            type: 'open_the_door_prayer',
+            app: 'wonder_junction',
+          },
+          icon: 'ic_notification',
+          color: '#0F9A07',
+          sound: 'default',
+          priority: 'high',
+          draft: false,
+        }),
+      });
+
+      if (!pushRes.ok) {
+        const errText = await pushRes.text();
+        error(`Open-the-door push failed: ${pushRes.status} ${errText}`);
+        return res.json({ ok: false, error: errText }, 502);
+      }
+
+      const msg = await pushRes.json();
+      log(`Open-the-door AMTC push sent: ${msg.$id} (users=${users.length})`);
+      return res.json({ ok: true, pushSent: true, pushMessageId: msg.$id, userCount: users.length });
+    }
+
     const requestId = String(body.requestId || '').trim();
     if (!requestId) {
       return res.json({ ok: false, error: 'Missing requestId' }, 400);
     }
 
-    const endpoint = process.env.APPWRITE_FUNCTION_API_ENDPOINT || process.env.APPWRITE_ENDPOINT;
-    const projectId = process.env.APPWRITE_FUNCTION_PROJECT_ID || process.env.APPWRITE_PROJECT_ID;
-    const apiKey = req.headers['x-appwrite-key'] || process.env.APPWRITE_API_KEY;
     const databaseId = process.env.APPWRITE_DATABASE_ID || 'wonder_junction_db';
     const collectionId = process.env.FOLLOWUP_COLLECTION_ID || 'followup_requests';
 

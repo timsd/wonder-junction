@@ -11,44 +11,35 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Fresh Water",
-          "matchSlot": "body"
-        },
-        {
-          "label": "Restful Sleep",
-          "matchSlot": "mind"
-        },
-        {
-          "label": "Kind Habits",
-          "matchSlot": "strength"
-        },
-        {
-          "label": "Gratitude",
-          "matchSlot": "spirit"
-        }
+      "prompt": "Follow the stepping stones of wholeness, gathering Water, Rest, and Kindness.",
+      "gridSize": 4,
+      "start": 0,
+      "goal": 15,
+      "startLabel": "Start",
+      "goalLabel": "Whole",
+      "blocked": [
+        4,
+        7,
+        10,
+        12
       ],
-      "slots": [
-        {
-          "id": "body",
-          "label": "Healthy Body"
-        },
-        {
-          "id": "mind",
-          "label": "Clear Mind"
-        },
-        {
-          "id": "strength",
-          "label": "Daily Energy"
-        },
-        {
-          "id": "spirit",
-          "label": "Peaceful Spirit"
-        }
+      "virtues": {
+        "2": "Water",
+        "6": "Rest",
+        "9": "Kindness"
+      },
+      "solution": [
+        0,
+        1,
+        2,
+        6,
+        5,
+        9,
+        13,
+        14,
+        15
       ]
     }
   },

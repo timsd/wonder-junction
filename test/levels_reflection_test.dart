@@ -48,7 +48,7 @@ void main() {
           reason: 'Arrivals level ${lvl.id} must use wise_saying or good_book',
         );
         expect(
-          ['path', 'assembly', 'scenario'].contains(lvl.puzzle.type),
+          ['path', 'assembly', 'scenario', 'sort'].contains(lvl.puzzle.type),
           isTrue,
         );
         typesUsed.add(lvl.puzzle.type);

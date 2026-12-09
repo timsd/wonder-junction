@@ -11,44 +11,34 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Arrivals",
-          "matchSlot": "wonder"
-        },
-        {
-          "label": "Crossroads",
-          "matchSlot": "clarity"
-        },
-        {
-          "label": "Lantern",
-          "matchSlot": "truth"
-        },
-        {
-          "label": "Bridge",
-          "matchSlot": "home"
-        }
+      "prompt": "Walk the whole journey from Arrivals to Home Station, stepping across every line.",
+      "gridSize": 4,
+      "start": 0,
+      "goal": 15,
+      "startLabel": "Arrivals",
+      "goalLabel": "Home",
+      "blocked": [
+        1,
+        2,
+        7,
+        12,
+        13
       ],
-      "slots": [
-        {
-          "id": "wonder",
-          "label": "Quiet Wonder"
-        },
-        {
-          "id": "clarity",
-          "label": "Honest Clarity"
-        },
-        {
-          "id": "truth",
-          "label": "Bright Truth"
-        },
-        {
-          "id": "home",
-          "label": "Home Station"
-        }
+      "virtues": {
+        "5": "Crossroads",
+        "10": "Lantern",
+        "11": "Bridge"
+      },
+      "solution": [
+        0,
+        4,
+        5,
+        9,
+        10,
+        11,
+        15
       ]
     }
   },

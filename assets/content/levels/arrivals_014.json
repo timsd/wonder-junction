@@ -11,18 +11,37 @@
     "all"
   ],
   "puzzle": {
-    "type": "assembly",
+    "type": "sort",
     "params": {
-      "words": [
-        "Love",
-        "suffers",
-        "long",
-        "and",
-        "is",
-        "kind"
-      ],
-      "shuffle": true,
-      "hintAfterMisses": 3
+      "prompt": "Sort what drains love vs. what makes patience grow.",
+      "leftLabel": "Set Down",
+      "rightLabel": "Carry Forward",
+      "cards": [
+        {
+          "text": "Snapping in frustration",
+          "bucket": "left"
+        },
+        {
+          "text": "Choosing a kind tone first",
+          "bucket": "right"
+        },
+        {
+          "text": "Keeping a silent grudge",
+          "bucket": "left"
+        },
+        {
+          "text": "Giving grace on a tired day",
+          "bucket": "right"
+        },
+        {
+          "text": "Needing to win every argument",
+          "bucket": "left"
+        },
+        {
+          "text": "Celebrating someone else’s joy",
+          "bucket": "right"
+        }
+      ]
     }
   },
   "intro": "Love is easier to sing about than to practice in slow traffic. Put these words together.",

@@ -7,19 +7,34 @@ import 'package:wonder_junction/app/theme.dart';
 import 'package:wonder_junction/core/audio/audio_service.dart';
 import 'package:wonder_junction/core/haptics/haptics_service.dart';
 import 'package:wonder_junction/core/storage/app_prefs.dart';
+import 'package:wonder_junction/core/storage/local_profile.dart';
+import 'package:wonder_junction/features/decision/open_the_door_screen.dart';
 import 'package:wonder_junction/features/junction/stage_progress/stage_config.dart';
+import 'package:wonder_junction/features/levels/level_models.dart';
+import 'package:wonder_junction/features/levels/level_play_screen.dart';
+import 'package:wonder_junction/features/onboarding/first_journey/route_lane.dart';
 import 'package:wonder_junction/features/puzzles/engine/puzzle_models.dart';
 import 'package:wonder_junction/features/puzzles/engine/puzzle_session_shell.dart';
 import 'package:wonder_junction/features/reflection/bible_provider.dart';
+import 'package:wonder_junction/features/reflection/reflection_card.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Full journey (Arrivals -> Bridge) validates all 68 walks & NKJV/NIV verses',
+  late List<StageConfig> stages;
+  late List<LevelSpec> arrivals;
+  late BibleCorpus corpus;
+
+  setUpAll(() async {
+    final repo = AssetContentRepository();
+    stages = await repo.allStages();
+    arrivals = await repo.levels('arrivals');
+    corpus = await BibleCorpus.loadFromAssets();
+  });
+
+  test('Full journey (Arrivals -> Bridge) validates all 68 walks & 8 puzzle types & NKJV/NIV verses',
       () async {
     final repo = AssetContentRepository();
-    final stages = await repo.allStages();
-    final corpus = await BibleCorpus.loadFromAssets();
     final bible = AssetBibleProvider(preloadedCorpus: corpus);
 
     final container = ProviderContainer();
@@ -87,8 +102,72 @@ void main() {
     expect(allIds.length, 68);
     expect(
       allTypesUsed,
-      containsAll(['path', 'assembly', 'scenario', 'connect', 'phrase', 'order']),
+      containsAll([
+        'path',
+        'assembly',
+        'scenario',
+        'sort',
+        'connect',
+        'phrase',
+        'order',
+        'stones',
+      ]),
     );
+  });
+
+  testWidgets('CalmSortEngine sorts cards into Set Down and Carry Forward baskets',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final audio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+
+    PuzzleResult? result;
+    const spec = PuzzleSpec(
+      type: 'sort',
+      params: {
+        'prompt': 'Sort each thought gently.',
+        'leftLabel': 'Set Down',
+        'rightLabel': 'Carry Forward',
+        'cards': [
+          {'text': 'Holding a grudge', 'bucket': 'left'},
+          {'text': 'Choosing peace', 'bucket': 'right'},
+        ],
+      },
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          audioServiceProvider.overrideWithValue(audio),
+        ],
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: PuzzleSessionShell(
+            title: 'Sort Test',
+            intro: 'Lighten the load.',
+            spec: spec,
+            onComplete: (r) => result = r,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('sort_bucket_left')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('sort_bucket_right')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Return to Junction'), findsOneWidget);
+    await tester.tap(find.text('Return to Junction'));
+    await tester.pumpAndSettle();
+    expect(result?.correct, isTrue);
   });
 
   testWidgets('ConnectPairEngine matches pairs and completes cleanly',
@@ -250,5 +329,245 @@ void main() {
     await tester.tap(find.text('Return to Junction'));
     await tester.pumpAndSettle();
     expect(result?.correct, isTrue);
+  });
+
+  testWidgets('SteppingStonesEngine traces 4x4 grid, collects virtues, and completes',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final audio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+
+    PuzzleResult? result;
+    const spec = PuzzleSpec(
+      type: 'stones',
+      params: {
+        'prompt': 'Step to Peace',
+        'gridSize': 4,
+        'start': 0,
+        'goal': 6,
+        'startLabel': 'Start',
+        'goalLabel': 'Peace',
+        'blocked': [4],
+        'virtues': {'1': 'Plan', '2': 'Trust'},
+        'solution': [0, 1, 2, 6],
+      },
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          audioServiceProvider.overrideWithValue(audio),
+        ],
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: PuzzleSessionShell(
+            title: 'Stones Test',
+            intro: 'Trace the path.',
+            spec: spec,
+            onComplete: (r) => result = r,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('stone_1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('stone_2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('stone_6')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Return to Junction'), findsOneWidget);
+    await tester.tap(find.text('Return to Junction'));
+    await tester.pumpAndSettle();
+    expect(result?.correct, isTrue);
+  });
+
+  testWidgets(
+      'Arrivals ReflectionCard tucks verse behind curiosity button for meaning lane',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final audio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+    final arr001 = arrivals.firstWhere((l) => l.id == 'arr-001');
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          audioServiceProvider.overrideWithValue(audio),
+          preloadedBibleCorpusProvider.overrideWithValue(corpus),
+        ],
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ReflectionCard(
+                stageId: 'arrivals',
+                lane: Lane.meaning,
+                wisdomLine: arr001.wisdomFor(Lane.meaning),
+                reflection: arr001.reflection,
+                onDone: ({
+                  required curiosityTapped,
+                  required bibleContextExpanded,
+                  required reflectionCompleted,
+                }) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('A wise saying'), findsOneWidget);
+    expect(find.text('The Good Book says'), findsNothing);
+    expect(find.text('Read the ancient proverb behind this'), findsOneWidget);
+
+    await tester.tap(find.text('Read the ancient proverb behind this'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Be anxious for nothing'), findsOneWidget);
+  });
+
+  testWidgets('Keep walking advances seamlessly into the next walk in LevelPlayScreen',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      WjPrefKeys.hasSeenFullSplash: true,
+      WjPrefKeys.hasCompletedFirstJourney: true,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final audio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+    await ProfileRepository(appPrefs).save(
+      LocalProfile(
+        id: 'p_flow',
+        lane: Lane.commonGround,
+        confidence: 0.7,
+        interests: const {'honesty': 1.0},
+        signals: Signals(o: 2),
+        stageId: 'arrivals',
+        unlockedStages: const ['arrivals'],
+        levelsPlayed: const {'arrivals': 0},
+        recentOutcomes: const {},
+        personalizationConsentAt: DateTime(2026, 12, 9),
+      ),
+    );
+
+    final first = arrivals.firstWhere((l) => l.id == 'arr-003');
+    final second = arrivals.firstWhere((l) => l.id == 'arr-001');
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          audioServiceProvider.overrideWithValue(audio),
+          preloadedBibleCorpusProvider.overrideWithValue(corpus),
+        ],
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: LevelPlayScreen(
+            level: first,
+            stage: stages.first,
+            allStages: stages,
+            stageLevels: [first, second],
+            lane: Lane.commonGround,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(first.title), findsOneWidget);
+    await tester.ensureVisible(
+      find.text('Breathe once and reply in a calm, steady voice'),
+    );
+    await tester.tap(find.text('Breathe once and reply in a calm, steady voice'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Finish'));
+    await tester.tap(find.text('Finish'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Keep walking'));
+    await tester.tap(find.text('Keep walking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(second.title), findsOneWidget);
+  });
+
+  testWidgets(
+      'OpenTheDoorScreen records personal surrender locally and shows welcoming Bible promises',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final appPrefs = AppPrefs(prefs);
+    final audio = AudioService(
+      prefs: appPrefs,
+      haptics: HapticsService(appPrefs),
+      enablePlatformAudio: false,
+    );
+    await ProfileRepository(appPrefs).save(
+      LocalProfile(
+        id: 'p_door',
+        lane: Lane.meaning,
+        confidence: 0.8,
+        interests: const {'god': 1.0},
+        signals: Signals(o: 3),
+        stageId: 'bridge',
+        unlockedStages: const ['arrivals', 'crossroads', 'lantern', 'bridge'],
+        levelsPlayed: const {'bridge': 12},
+        recentOutcomes: const {},
+        personalizationConsentAt: DateTime(2026, 12, 9),
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        audioServiceProvider.overrideWithValue(audio),
+        preloadedBibleCorpusProvider.overrideWithValue(corpus),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: WjTheme.light(),
+          home: const OpenTheDoorScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('A Quiet Moment Between You and God'), findsOneWidget);
+    await tester.ensureVisible(
+      find.text('I prayed this today — I choose to follow Jesus'),
+    );
+    await tester.tap(
+      find.text('I prayed this today — I choose to follow Jesus'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome home.'), findsOneWidget);
+    expect(find.textContaining('Luke 15:7'), findsOneWidget);
+    expect(find.textContaining('John 6:37'), findsOneWidget);
+    expect(find.textContaining('2 Corinthians 5:17'), findsOneWidget);
+    expect(container.read(localProfileProvider)?.surrenderedAt, isNotNull);
   });
 }

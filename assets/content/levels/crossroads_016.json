@@ -11,44 +11,33 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Curiosity",
-          "matchSlot": "explore"
-        },
-        {
-          "label": "Doubt",
-          "matchSlot": "test"
-        },
-        {
-          "label": "Trust",
-          "matchSlot": "peace"
-        },
-        {
-          "label": "Wonder",
-          "matchSlot": "lantern"
-        }
+      "prompt": "Step from Start toward the Lantern ahead, gathering Curiosity, Test, and Peace.",
+      "gridSize": 4,
+      "start": 12,
+      "goal": 3,
+      "startLabel": "Start",
+      "goalLabel": "Lantern",
+      "blocked": [
+        0,
+        10,
+        14,
+        15
       ],
-      "slots": [
-        {
-          "id": "explore",
-          "label": "Open Look"
-        },
-        {
-          "id": "test",
-          "label": "Honest Test"
-        },
-        {
-          "id": "peace",
-          "label": "Quiet Proof"
-        },
-        {
-          "id": "lantern",
-          "label": "Lantern Ahead"
-        }
+      "virtues": {
+        "2": "Peace",
+        "5": "Test",
+        "8": "Curiosity"
+      },
+      "solution": [
+        12,
+        8,
+        9,
+        5,
+        6,
+        2,
+        3
       ]
     }
   },

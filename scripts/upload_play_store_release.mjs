@@ -281,9 +281,9 @@ async function main() {
                   language: 'en-US',
                   text:
                     `Wonder Junction v${versionName}:\n` +
-                    `• Full journey complete: Arrivals, Crossroads, Lantern Line, Bridge Line & Home Station (68 walks).\n` +
-                    `• 3 new puzzle types: Connect Pairs, Complete Thought, and Journey Steps.\n` +
-                    `• Next walk always pinned at top; Paystack donations now strictly server-verified.`,
+                    `• Seamless Keep Walking flow, one-tap Continue, and an animated Guide gliding along your Junction path.\n` +
+                    `• 2 new puzzle mechanics: Lighten the Load (Arrivals) & Stepping Stones 4x4 grid (Crossroads–Bridge).\n` +
+                    `• Private "Open the Door" prayer moment with welcoming Scripture promises & lane-tailored journeys.`,
                 },
               ],
             },

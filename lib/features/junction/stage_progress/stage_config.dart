@@ -167,19 +167,66 @@ class AssetContentRepository implements ContentRepository {
     }
 
     final filtered = rawLevels.where((l) => l.supportsLane(lane)).toList();
-    if (topInterests.isEmpty) return filtered;
+    if (topInterests.isEmpty && lane == null) return filtered;
 
-    // Surface levels matching top interests first while keeping stable order.
-    final prioritized = <LevelSpec>[];
-    final rest = <LevelSpec>[];
-    for (final lvl in filtered) {
-      if (lvl.interestTags.any(topInterests.contains)) {
-        prioritized.add(lvl);
-      } else {
-        rest.add(lvl);
+    // Score each walk by First Journey interests + lane affinity while keeping
+    // stable order for ties so every player starts with walks that fit them.
+    int scoreFor(LevelSpec lvl) {
+      var score = 0;
+      for (var i = 0; i < topInterests.length; i++) {
+        if (lvl.interestTags.contains(topInterests[i])) {
+          score += (topInterests.length - i) * 10;
+        }
       }
+      if (lane != null && (stageId == 'arrivals' || stageId == 'crossroads')) {
+        final ref = lvl.reflection.verse?.ref ?? '';
+        final isWisdomBook = ref.startsWith('Proverbs') ||
+            ref.startsWith('Ecclesiastes') ||
+            ref.startsWith('James');
+        switch (lane) {
+          case Lane.meaning:
+            if (lvl.reflection.attribution == 'wise_saying') score += 4;
+            if (isWisdomBook) score += 3;
+            if (lvl.interestTags.contains('truth') ||
+                lvl.interestTags.contains('growth') ||
+                lvl.interestTags.contains('suffering')) {
+              score += 2;
+            }
+            if (lvl.interestTags.contains('god') &&
+                !topInterests.contains('god')) {
+              score -= 2;
+            }
+          case Lane.godCurious:
+            if (lvl.interestTags.contains('honesty') ||
+                lvl.interestTags.contains('forgiveness') ||
+                lvl.interestTags.contains('god')) {
+              score += 3;
+            }
+            if (lvl.variants.containsKey('god_curious')) score += 2;
+          case Lane.churchFamiliar:
+          case Lane.practicing:
+            if (lvl.reflection.attribution == 'good_book' ||
+                lvl.reflection.attribution == 'scripture') {
+              score += 3;
+            }
+            if (lvl.interestTags.contains('forgiveness') ||
+                lvl.interestTags.contains('truth') ||
+                lvl.interestTags.contains('afterlife')) {
+              score += 2;
+            }
+          case Lane.commonGround:
+            break;
+        }
+      }
+      return score;
     }
-    return [...prioritized, ...rest];
+
+    final indexed = filtered.asMap().entries.toList()
+      ..sort((a, b) {
+        final diff = scoreFor(b.value).compareTo(scoreFor(a.value));
+        return diff != 0 ? diff : a.key.compareTo(b.key);
+      });
+    return indexed.map((e) => e.value).toList(growable: false);
   }
 }
 

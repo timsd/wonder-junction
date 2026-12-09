@@ -13,10 +13,12 @@
 // NOTE: written without a Flutter toolchain in the authoring environment. Run `flutter analyze`
 // and fix anything it reports before shipping.
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'wj_splash_geometry.dart';
 
@@ -50,6 +52,7 @@ class _WonderJunctionSplashState extends State<WonderJunctionSplash> with Single
   late final AnimationController _c;
   bool _quick = false;
   bool _done = false;
+  ui.Image? _aliveLogo;
 
   @override
   void initState() {
@@ -61,6 +64,26 @@ class _WonderJunctionSplashState extends State<WonderJunctionSplash> with Single
         widget.onFinished();
       }
     });
+    unawaited(_loadAliveLogo());
+  }
+
+  Future<void> _loadAliveLogo() async {
+    try {
+      final data = await rootBundle.load('assets/brand/logo/alive_logo.png');
+      final codec = await ui.instantiateImageCodec(
+        data.buffer.asUint8List(),
+        targetWidth: 64,
+        targetHeight: 64,
+      );
+      final frame = await codec.getNextFrame();
+      if (mounted) {
+        setState(() => _aliveLogo = frame.image);
+      } else {
+        frame.image.dispose();
+      }
+    } catch (_) {
+      // Fallback cleanly to text-only if asset cannot decode in headless tests.
+    }
   }
 
   @override
@@ -74,6 +97,7 @@ class _WonderJunctionSplashState extends State<WonderJunctionSplash> with Single
 
   @override
   void dispose() {
+    _aliveLogo?.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -91,6 +115,7 @@ class _WonderJunctionSplashState extends State<WonderJunctionSplash> with Single
             painter: WjSplashPainter(
               t: _quick ? 5.9 : secs, // 5.9 s = fully composed logo
               fade: _quick ? (secs / 0.5).clamp(0.0, 1.0) : null,
+              aliveLogo: _aliveLogo,
             ),
           );
         },
@@ -114,10 +139,11 @@ double _backOut(double u, [double k = 1.7]) {
 Offset _lerp(Offset a, Offset b, double u) => Offset(a.dx + (b.dx - a.dx) * u, a.dy + (b.dy - a.dy) * u);
 
 class WjSplashPainter extends CustomPainter {
-  WjSplashPainter({required this.t, this.fade});
+  WjSplashPainter({required this.t, this.fade, this.aliveLogo});
 
   final double t; // seconds on the splash timeline
   final double? fade; // overrides the global fade-in (quick mode)
+  final ui.Image? aliveLogo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -414,13 +440,31 @@ class WjSplashPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(
-        canvas,
-        Offset((360 - tp.width + 3.4) / 2, WjGeometry.captionBaseline - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic)),
-      );
+      final logo = aliveLogo;
+      const logoSize = 20.0;
+      const logoGap = 8.0;
+      final totalWidth = logo != null ? (logoSize + logoGap + tp.width) : tp.width;
+      final startX = (360 - totalWidth + 3.4) / 2;
+      final textTop = WjGeometry.captionBaseline - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      if (logo != null) {
+        final src = Rect.fromLTWH(0, 0, logo.width.toDouble(), logo.height.toDouble());
+        final dst = Rect.fromLTWH(startX, textTop + (tp.height - logoSize) / 2, logoSize, logoSize);
+        canvas.drawImageRect(
+          logo,
+          src,
+          dst,
+          Paint()
+            ..filterQuality = FilterQuality.high
+            ..color = Color.fromRGBO(255, 255, 255, cOp),
+        );
+        tp.paint(canvas, Offset(startX + logoSize + logoGap, textTop));
+      } else {
+        tp.paint(canvas, Offset(startX, textTop));
+      }
     }
   }
 
   @override
-  bool shouldRepaint(covariant WjSplashPainter old) => old.t != t || old.fade != fade;
+  bool shouldRepaint(covariant WjSplashPainter old) =>
+      old.t != t || old.fade != fade || old.aliveLogo != aliveLogo;
 }

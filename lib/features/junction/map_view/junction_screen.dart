@@ -32,7 +32,24 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
   String? _selectedStageId;
   bool _playedUnlockBannerSfx = false;
 
-  Future<void> _openStagePuzzles(
+  Future<List<LevelSpec>> _loadPersonalizedLevels(StageConfig stage) async {
+    final profile = ref.read(localProfileProvider);
+    final topInterests = ((profile?.interests.entries.toList() ?? const [])
+          ..sort((a, b) => b.value.compareTo(a.value)))
+        .take(2)
+        .map((e) => e.key)
+        .toList();
+
+    return ref.read(contentRepositoryProvider).levels(
+          stage.id,
+          lane: profile?.lane,
+          topInterests: topInterests,
+        );
+  }
+
+  /// Launches the very next unfinished walk directly in one tap (no scrolling
+  /// through a full list).
+  Future<void> _continueStageDirect(
     BuildContext context,
     StageConfig stage,
     List<StageConfig> allStages,
@@ -49,44 +66,53 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
       return;
     }
 
-    final profile = ref.read(localProfileProvider);
-    final topInterests = ((profile?.interests.entries.toList() ?? const [])
-          ..sort((a, b) => b.value.compareTo(a.value)))
-        .take(2)
-        .map((e) => e.key)
-        .toList();
-
-    final levels = await ref.read(contentRepositoryProvider).levels(
-          stage.id,
-          lane: profile?.lane,
-          topInterests: topInterests,
-        );
+    final levels = await _loadPersonalizedLevels(stage);
     if (!context.mounted) return;
 
     if (levels.isEmpty) {
-      showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: WjColors.path,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(WjRadii.card),
-          ),
-          title: Text(stage.name, style: WjTextStyles.title),
-          content: Text(
-            '${stage.name} is open on your Junction. Levels for this line will be added in the next content phase.',
-            style: WjTextStyles.body,
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Okay'),
-            ),
-          ],
-        ),
-      );
+      _showEmptyStageDialog(context, stage);
       return;
     }
 
+    final profile = ref.read(localProfileProvider);
+    final completedIds = (profile?.recentOutcomes[stage.id] ?? const [])
+        .where((o) => o.completed)
+        .map((o) => o.levelId)
+        .toSet();
+
+    final partitioned = partitionStageLevels(levels, completedIds);
+    final nextWalk = partitioned.upcoming.isNotEmpty
+        ? partitioned.upcoming.first
+        : levels.first;
+
+    await _launchLevel(
+      context,
+      nextWalk,
+      stage,
+      allStages,
+      levels,
+      profile?.lane,
+    );
+  }
+
+  /// Opens the tidy "Walks played" history sheet: shows completed walks for
+  /// replay + the current active walk, with future walks gently locked in order.
+  Future<void> _openStageWalksHistory(
+    BuildContext context,
+    StageConfig stage,
+    List<StageConfig> allStages,
+  ) async {
+    final audio = ref.read(audioServiceProvider);
+    unawaited(audio.play(WjSfx.tap));
+
+    final levels = await _loadPersonalizedLevels(stage);
+    if (!context.mounted) return;
+    if (levels.isEmpty) {
+      _showEmptyStageDialog(context, stage);
+      return;
+    }
+
+    final profile = ref.read(localProfileProvider);
     final completedIds = (profile?.recentOutcomes[stage.id] ?? const [])
         .where((o) => o.completed)
         .map((o) => o.levelId)
@@ -105,29 +131,57 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
         completedIds: completedIds,
         onSelectLevel: (lvl) {
           Navigator.of(ctx).pop();
-          _launchLevel(context, lvl, stage, allStages, profile?.lane);
+          _launchLevel(context, lvl, stage, allStages, levels, profile?.lane);
         },
       ),
     );
   }
 
-  void _launchLevel(
+  void _showEmptyStageDialog(BuildContext context, StageConfig stage) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: WjColors.path,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(WjRadii.card),
+        ),
+        title: Text(stage.name, style: WjTextStyles.title),
+        content: Text(
+          '${stage.name} is open on your Junction. Levels for this line will be added soon.',
+          style: WjTextStyles.body,
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Okay'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _launchLevel(
     BuildContext context,
     LevelSpec level,
     StageConfig stage,
     List<StageConfig> allStages,
+    List<LevelSpec> stageLevels,
     Lane? lane,
-  ) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
+  ) async {
+    final switchedStageId = await Navigator.of(context).push<String?>(
+      MaterialPageRoute<String?>(
         builder: (_) => LevelPlayScreen(
           level: level,
           stage: stage,
           allStages: allStages,
+          stageLevels: stageLevels,
           lane: lane,
         ),
       ),
     );
+    if (switchedStageId != null && mounted) {
+      setState(() => _selectedStageId = switchedStageId);
+    }
   }
 
   @override
@@ -311,20 +365,49 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                     child: SizedBox(
                                       height: mapSize.height,
                                       width: mapSize.width,
-                                      child: CustomPaint(
-                                        painter: JunctionMapPainter(
-                                          stages: stages,
-                                          unlockedStageIds: unlockedIds,
-                                          selectedStageId: selectedStage.id,
-                                          activeStageId: activeId,
-                                          growthCount:
-                                              profile?.totalLevelsCompleted ??
-                                                  0,
-                                        ),
-                                        child: Semantics(
-                                          label:
-                                              'Junction map showing ${stages.length} stations',
-                                        ),
+                                      child: Builder(
+                                        builder: (_) {
+                                          final activeStage = stages.firstWhere(
+                                            (s) => s.id == activeId,
+                                            orElse: () => stages.first,
+                                          );
+                                          final activePlayed =
+                                              profile?.levelsPlayed[activeId] ??
+                                                  0;
+                                          final targetProgress =
+                                              activeStage.minLevels > 0
+                                                  ? (activePlayed /
+                                                          activeStage.minLevels)
+                                                      .clamp(0.0, 1.0)
+                                                  : 0.0;
+                                          return TweenAnimationBuilder<double>(
+                                            tween: Tween<double>(
+                                              end: targetProgress,
+                                            ),
+                                            duration: const Duration(
+                                              milliseconds: 650,
+                                            ),
+                                            curve: Curves.easeOutCubic,
+                                            builder: (_, animProgress, _) =>
+                                                CustomPaint(
+                                              painter: JunctionMapPainter(
+                                                stages: stages,
+                                                unlockedStageIds: unlockedIds,
+                                                selectedStageId:
+                                                    selectedStage.id,
+                                                activeStageId: activeId,
+                                                growthCount: profile
+                                                        ?.totalLevelsCompleted ??
+                                                    0,
+                                                stageProgress: animProgress,
+                                              ),
+                                              child: Semantics(
+                                                label:
+                                                    'Junction map showing ${stages.length} stations',
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                   );
@@ -400,11 +483,18 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                     ? stages[selectedIndex - 1].name
                                     : null,
                                 readiness: readiness,
-                                onEnterStage: () => _openStagePuzzles(
+                                onEnterStage: () => _continueStageDirect(
                                   context,
                                   selectedStage,
                                   stages,
                                 ),
+                                onOpenHistory: selectedStage.id == 'home'
+                                    ? null
+                                    : () => _openStageWalksHistory(
+                                          context,
+                                          selectedStage,
+                                          stages,
+                                        ),
                               ),
                             ],
                           ),
@@ -686,6 +776,7 @@ class _StageDetailCard extends StatelessWidget {
     required this.previousStageName,
     required this.readiness,
     required this.onEnterStage,
+    this.onOpenHistory,
   });
 
   final StageConfig stage;
@@ -695,6 +786,7 @@ class _StageDetailCard extends StatelessWidget {
   final String? previousStageName;
   final StageReadiness readiness;
   final VoidCallback onEnterStage;
+  final VoidCallback? onOpenHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -780,6 +872,21 @@ class _StageDetailCard extends StatelessWidget {
                   label: Text('Continue ${stage.name}'),
                 ),
               ),
+              if (onOpenHistory != null) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: onOpenHistory,
+                    icon: const Icon(Icons.history_rounded, size: 18),
+                    label: Text(
+                      readiness.levelsPlayed > 0
+                          ? 'Walks played (${readiness.levelsPlayed})'
+                          : 'View walks',
+                    ),
+                  ),
+                ),
+              ],
             ] else ...[
               Text(
                 previousStageName != null
@@ -833,9 +940,11 @@ class StageWalksSheet extends StatelessWidget {
         'path' => Icons.route_rounded,
         'assembly' => Icons.text_fields_rounded,
         'scenario' => Icons.forum_rounded,
+        'sort' => Icons.swap_horiz_rounded,
         'connect' => Icons.hub_rounded,
         'phrase' => Icons.auto_fix_high_rounded,
         'order' => Icons.format_list_numbered_rounded,
+        'stones' => Icons.grid_view_rounded,
         _ => Icons.extension_rounded,
       };
 
@@ -843,9 +952,11 @@ class StageWalksSheet extends StatelessWidget {
         'path' => 'PATH',
         'assembly' => 'PHRASE BUILDER',
         'scenario' => 'CHOICE',
+        'sort' => 'SORT & RELEASE',
         'connect' => 'CONNECT PAIRS',
         'phrase' => 'COMPLETE THOUGHT',
         'order' => 'JOURNEY STEPS',
+        'stones' => 'STEPPING STONES',
         _ => t.toUpperCase(),
       };
 
@@ -952,11 +1063,43 @@ class StageWalksSheet extends StatelessWidget {
                 child: ListView(
                   controller: scrollCtrl,
                   children: [
-                    for (var i = 0; i < upcoming.length; i++) ...[
+                    if (upcoming.isNotEmpty) ...[
                       _buildWalkTile(
-                        upcoming[i],
+                        upcoming.first,
                         done: false,
-                        isUpNext: i == 0,
+                        isUpNext: true,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (upcoming.length > 1) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: WjColors.gentle.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: WjColors.pathDot.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 18,
+                              color: WjColors.inkSoft,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Next walks unlock one step at a time as you finish each walk.',
+                                style: WjTextStyles.caption,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 10),
                     ],

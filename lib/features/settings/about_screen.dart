@@ -94,24 +94,37 @@ class AboutScreen extends StatelessWidget {
                                       semanticsLabel: 'ALIVE-NG path mark',
                                     ),
                                     const SizedBox(width: 14),
-                                    const Expanded(
+                                    Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            'DESIGNED BY ALIVE-NG',
-                                            style: TextStyle(
-                                              fontFamily:
-                                                  WjTextStyles.fontFamily,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 13,
-                                              letterSpacing: 1.1,
-                                              color: WjColors.ink,
-                                            ),
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                'assets/brand/logo/alive_logo.png',
+                                                width: 24,
+                                                height: 24,
+                                                semanticLabel: 'ALIVE-NG logo',
+                                              ),
+                                              const SizedBox(width: 8),
+                                              const Expanded(
+                                                child: Text(
+                                                  'DESIGNED BY ALIVE-NG',
+                                                  style: TextStyle(
+                                                    fontFamily:
+                                                        WjTextStyles.fontFamily,
+                                                    fontWeight: FontWeight.w800,
+                                                    fontSize: 13,
+                                                    letterSpacing: 1.1,
+                                                    color: WjColors.ink,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          SizedBox(height: 4),
-                                          Text(
+                                          const SizedBox(height: 4),
+                                          const Text(
                                             'Built by ALIVE-NG, a youth-led organization sharing hope, love, wisdom, calm reflection, and practical hope.',
                                             style: WjTextStyles.body,
                                           ),

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/storage/local_profile.dart';
+import '../decision/open_the_door_screen.dart';
+import '../home_station/home_station_screen.dart';
+import '../junction/map_view/junction_screen.dart';
 import '../junction/stage_progress/progression_service.dart';
 import '../junction/stage_progress/stage_config.dart';
 import '../onboarding/first_journey/route_lane.dart';
@@ -13,19 +18,23 @@ import '../puzzles/engine/puzzle_session_shell.dart';
 import '../reflection/reflection_card.dart';
 import 'level_models.dart';
 
-/// Full 2–3 minute level loop: intro + puzzle -> ReflectionCard -> outcome saved.
+/// Full 2–3 minute level loop: intro + puzzle -> ReflectionCard -> outcome saved
+/// -> seamlessly continues into the next unfinished walk (or celebrates a newly
+/// unlocked station / offers "Open the Door" after Bridge Line walk 13).
 class LevelPlayScreen extends ConsumerStatefulWidget {
   const LevelPlayScreen({
     super.key,
     required this.level,
     required this.stage,
     required this.allStages,
+    this.stageLevels = const [],
     this.lane,
   });
 
   final LevelSpec level;
   final StageConfig stage;
   final List<StageConfig> allStages;
+  final List<LevelSpec> stageLevels;
   final Lane? lane;
 
   @override
@@ -33,21 +42,32 @@ class LevelPlayScreen extends ConsumerStatefulWidget {
 }
 
 class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
-  late final PuzzleController _ctrl;
+  late LevelSpec _currentLevel;
+  late PuzzleController _ctrl;
+  final ScrollController _scrollCtrl = ScrollController();
   PuzzleResult? _puzzleResult;
+  StageConfig? _unlockedNextStage;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _currentLevel = widget.level;
+    _ctrl = _createControllerFor(_currentLevel);
+  }
+
+  PuzzleController _createControllerFor(LevelSpec level) {
     final hintAfter =
-        (widget.level.puzzle.params['hintAfterMisses'] as num?)?.toInt() ?? 3;
-    _ctrl = PuzzleController(
+        (level.puzzle.params['hintAfterMisses'] as num?)?.toInt() ?? 3;
+    return PuzzleController(
       audio: ref.read(audioServiceProvider),
       hintAfterMisses: hintAfter,
       onFinished: (res) {
         if (!mounted) return;
         setState(() => _puzzleResult = res);
+        if (_scrollCtrl.hasClients) {
+          _scrollCtrl.jumpTo(0);
+        }
       },
     );
   }
@@ -55,45 +75,142 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
   @override
   void dispose() {
     _ctrl.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _finishReflection({
+  LevelSpec? _findNextUnfinishedLevel(String justFinishedId) {
+    if (widget.stageLevels.isEmpty) return null;
+    final profile = ref.read(localProfileProvider);
+    final completedIds = (profile?.recentOutcomes[widget.stage.id] ?? const [])
+        .where((o) => o.completed)
+        .map((o) => o.levelId)
+        .toSet()
+      ..add(justFinishedId);
+    final upcoming =
+        partitionStageLevels(widget.stageLevels, completedIds).upcoming;
+    return upcoming.isNotEmpty ? upcoming.first : null;
+  }
+
+  void _advanceToLevel(LevelSpec next) {
+    final oldCtrl = _ctrl;
+    setState(() {
+      _currentLevel = next;
+      _ctrl = _createControllerFor(next);
+      _puzzleResult = null;
+      _unlockedNextStage = null;
+      _saving = false;
+    });
+    oldCtrl.dispose();
+    if (_scrollCtrl.hasClients) {
+      _scrollCtrl.jumpTo(0);
+    }
+  }
+
+  void _advanceOrReturnToJunction(String justFinishedId) {
+    if (!mounted) return;
+    final next = _findNextUnfinishedLevel(justFinishedId);
+    if (next != null) {
+      _advanceToLevel(next);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _recordAndOptionallyContinue({
     required bool curiosityTapped,
     required bool bibleContextExpanded,
     required bool reflectionCompleted,
+    required bool pauseToJunction,
   }) async {
     if (_saving) return;
     setState(() => _saving = true);
 
+    final prevUnlocked =
+        (ref.read(localProfileProvider)?.unlockedStages ?? const <String>[])
+            .toSet();
     final puzzleRes = _puzzleResult;
-    final completed = puzzleRes != null && !puzzleRes.skipped && puzzleRes.correct;
+    final completed =
+        puzzleRes != null && !puzzleRes.skipped && puzzleRes.correct;
+    final finishedId = _currentLevel.id;
 
     await ref.read(localProfileProvider.notifier).recordLevelOutcome(
           stages: widget.allStages,
           outcome: LevelOutcomeRecord(
-            levelId: widget.level.id,
+            levelId: finishedId,
             stageId: widget.stage.id,
             completed: completed,
             curiosityTapped:
                 curiosityTapped || (puzzleRes?.curiosityTaps ?? 0) > 0,
             reflectionCompleted: reflectionCompleted,
             bibleContextExpanded: bibleContextExpanded,
-            interestTags: widget.level.interestTags,
+            interestTags: _currentLevel.interestTags,
             recordedAt: DateTime.now().toUtc(),
           ),
         );
 
-    if (mounted) {
+    if (!mounted) return;
+
+    if (pauseToJunction) {
       Navigator.of(context).pop();
+      return;
     }
+
+    // Check if completing this walk just opened a brand-new station line.
+    final updatedProfile = ref.read(localProfileProvider);
+    final newStageId = updatedProfile?.newlyOpenedStageId;
+    if (newStageId != null && !prevUnlocked.contains(newStageId)) {
+      final opened =
+          widget.allStages.where((s) => s.id == newStageId).firstOrNull;
+      if (opened != null) {
+        unawaited(ref.read(audioServiceProvider).play(WjSfx.unlock));
+        setState(() {
+          _saving = false;
+          _unlockedNextStage = opened;
+        });
+        return;
+      }
+    }
+
+    // Right after Bridge Line's "A Gentle Knock" (Revelation 3:20), invite the
+    // player into the quiet private "Open the Door" personal surrender moment.
+    if (finishedId == 'bri-013' && updatedProfile?.surrenderedAt == null) {
+      setState(() => _saving = false);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => OpenTheDoorScreen(
+            onContinueWalking: () => _advanceOrReturnToJunction(finishedId),
+          ),
+        ),
+      );
+      return;
+    }
+
+    _advanceOrReturnToJunction(finishedId);
+  }
+
+  Future<void> _exploreUnlockedStage(StageConfig stage) async {
+    unawaited(ref.read(audioServiceProvider).play(WjSfx.tap));
+    await ref.read(localProfileProvider.notifier).selectStage(stage.id);
+    await ref.read(localProfileProvider.notifier).dismissNewLineBanner();
+    if (!mounted) return;
+    if (stage.id == 'home') {
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => HomeStationScreen(stage: stage),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).pop(stage.id);
   }
 
   @override
   Widget build(BuildContext context) {
     final registry = ref.watch(puzzleRegistryProvider);
-    final engine = registry[widget.level.puzzle.type];
-    final inReflection = _puzzleResult != null;
+    final engine = registry[_currentLevel.puzzle.type];
+    final inReflection = _puzzleResult != null && _unlockedNextStage == null;
+    final inStageUnlock = _unlockedNextStage != null;
 
     return Scaffold(
       body: WjBackground(
@@ -129,7 +246,7 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
                                 ),
                               ),
                               Text(
-                                widget.level.title,
+                                _currentLevel.title,
                                 style: WjTextStyles.title.copyWith(
                                   color: WjColors.path,
                                 ),
@@ -138,7 +255,7 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
                             ],
                           ),
                         ),
-                        if (!inReflection) ...[
+                        if (!inReflection && !inStageUnlock) ...[
                           TextButton.icon(
                             onPressed: _ctrl.hint,
                             style: TextButton.styleFrom(
@@ -163,63 +280,165 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
                   ),
                   Expanded(
                     child: SingleChildScrollView(
+                      controller: _scrollCtrl,
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                      child: inReflection
-                          ? ReflectionCard(
-                              stageId: widget.stage.id,
-                              wisdomLine: widget.level.wisdomFor(widget.lane),
-                              reflection: widget.level.reflection,
-                              onDone: _finishReflection,
+                      child: inStageUnlock
+                          ? _NewLineUnlockedCard(
+                              unlockedStage: _unlockedNextStage!,
+                              currentStageName: widget.stage.name,
+                              hasMoreHere:
+                                  _findNextUnfinishedLevel(_currentLevel.id) !=
+                                      null,
+                              onExploreNew: () =>
+                                  _exploreUnlockedStage(_unlockedNextStage!),
+                              onKeepHere: () =>
+                                  _advanceOrReturnToJunction(_currentLevel.id),
                             )
-                          : engine == null
-                              ? Card(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(24),
-                                    child: Text(
-                                      'Unsupported puzzle type: ${widget.level.puzzle.type}',
-                                    ),
+                          : inReflection
+                              ? ReflectionCard(
+                                  key: ValueKey('refl_${_currentLevel.id}'),
+                                  stageId: widget.stage.id,
+                                  lane: widget.lane,
+                                  wisdomLine:
+                                      _currentLevel.wisdomFor(widget.lane),
+                                  reflection: _currentLevel.reflection,
+                                  onDone: ({
+                                    required curiosityTapped,
+                                    required bibleContextExpanded,
+                                    required reflectionCompleted,
+                                  }) =>
+                                      _recordAndOptionallyContinue(
+                                    curiosityTapped: curiosityTapped,
+                                    bibleContextExpanded: bibleContextExpanded,
+                                    reflectionCompleted: reflectionCompleted,
+                                    pauseToJunction: false,
                                   ),
+                                  onPauseToJunction:
+                                      widget.stageLevels.isNotEmpty
+                                          ? () => _recordAndOptionallyContinue(
+                                                curiosityTapped: false,
+                                                bibleContextExpanded: false,
+                                                reflectionCompleted: true,
+                                                pauseToJunction: true,
+                                              )
+                                          : null,
                                 )
-                              : AnimatedBuilder(
-                                  animation: _ctrl,
-                                  builder: (context, _) {
-                                    return Card(
+                              : engine == null
+                                  ? Card(
                                       child: Padding(
-                                        padding: const EdgeInsets.all(20),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              widget.level.introFor(widget.lane),
-                                              style: WjTextStyles.verse,
-                                            ),
-                                            const SizedBox(height: 16),
-                                            engine.build(
-                                              context,
-                                              widget.level.puzzle,
-                                              _ctrl,
-                                            ),
-                                            if (_ctrl.nudgeMessage != null) ...[
-                                              const SizedBox(height: 14),
-                                              _LevelGentleBanner(
-                                                message: _ctrl.nudgeMessage!,
-                                                showHint: _ctrl.hintSuggested,
-                                                onHint: _ctrl.hint,
-                                              ),
-                                            ],
-                                          ],
+                                        padding: const EdgeInsets.all(24),
+                                        child: Text(
+                                          'Unsupported puzzle type: ${_currentLevel.puzzle.type}',
                                         ),
                                       ),
-                                    );
-                                  },
-                                ),
+                                    )
+                                  : KeyedSubtree(
+                                      key: ValueKey('puz_${_currentLevel.id}'),
+                                      child: AnimatedBuilder(
+                                        animation: _ctrl,
+                                        builder: (context, _) {
+                                          return Card(
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(20),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    _currentLevel
+                                                        .introFor(widget.lane),
+                                                    style: WjTextStyles.verse,
+                                                  ),
+                                                  const SizedBox(height: 16),
+                                                  engine.build(
+                                                    context,
+                                                    _currentLevel.puzzle,
+                                                    _ctrl,
+                                                  ),
+                                                  if (_ctrl.nudgeMessage !=
+                                                      null) ...[
+                                                    const SizedBox(height: 14),
+                                                    _LevelGentleBanner(
+                                                      message:
+                                                          _ctrl.nudgeMessage!,
+                                                      showHint:
+                                                          _ctrl.hintSuggested,
+                                                      onHint: _ctrl.hint,
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
                     ),
                   ),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NewLineUnlockedCard extends StatelessWidget {
+  const _NewLineUnlockedCard({
+    required this.unlockedStage,
+    required this.currentStageName,
+    required this.hasMoreHere,
+    required this.onExploreNew,
+    required this.onKeepHere,
+  });
+
+  final StageConfig unlockedStage;
+  final String currentStageName;
+  final bool hasMoreHere;
+  final VoidCallback onExploreNew;
+  final VoidCallback onKeepHere;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(
+              Icons.auto_awesome_rounded,
+              color: WjColors.bgMid,
+              size: 44,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'A new line is open!',
+              textAlign: TextAlign.center,
+              style: WjTextStyles.display,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${unlockedStage.name} is now ready on your Junction with fresh puzzles and deeper reflections.',
+              textAlign: TextAlign.center,
+              style: WjTextStyles.body,
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onExploreNew,
+              icon: const Icon(Icons.directions_transit_rounded),
+              label: Text('Explore ${unlockedStage.name}'),
+            ),
+            if (hasMoreHere) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: onKeepHere,
+                child: Text('Keep walking in $currentStageName'),
+              ),
+            ],
+          ],
         ),
       ),
     );

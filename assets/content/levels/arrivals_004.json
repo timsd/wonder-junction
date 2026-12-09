@@ -11,35 +11,35 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "sort",
     "params": {
-      "order": "free",
-      "figures": [
+      "prompt": "Sort each habit — what wears a friendship down vs. what strengthens it.",
+      "leftLabel": "Set Down",
+      "rightLabel": "Carry Forward",
+      "cards": [
         {
-          "label": "Grief",
-          "matchSlot": "presence"
+          "text": "Keeping score of old mistakes",
+          "bucket": "left"
         },
         {
-          "label": "Doubt",
-          "matchSlot": "listening"
+          "text": "Showing up on a rainy day",
+          "bucket": "right"
         },
         {
-          "label": "Hunger",
-          "matchSlot": "care"
-        }
-      ],
-      "slots": [
-        {
-          "id": "presence",
-          "label": "Presence"
+          "text": "Disappearing when things get hard",
+          "bucket": "left"
         },
         {
-          "id": "listening",
-          "label": "Listening"
+          "text": "Listening without interrupting",
+          "bucket": "right"
         },
         {
-          "id": "care",
-          "label": "Care"
+          "text": "Whispering complaints behind a back",
+          "bucket": "left"
+        },
+        {
+          "text": "Speaking truth with gentle care",
+          "bucket": "right"
         }
       ]
     }

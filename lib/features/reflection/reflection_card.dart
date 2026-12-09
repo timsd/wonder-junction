@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
 import '../levels/level_models.dart';
+import '../onboarding/first_journey/route_lane.dart';
 import 'bible_provider.dart';
 
 /// Post-puzzle reflection card (`references/content-schema.md` §4).
@@ -20,11 +21,15 @@ class ReflectionCard extends ConsumerStatefulWidget {
     required this.wisdomLine,
     required this.reflection,
     required this.onDone,
+    this.lane,
+    this.onPauseToJunction,
   });
 
   final String stageId;
   final String wisdomLine;
   final LevelReflection reflection;
+  final Lane? lane;
+  final VoidCallback? onPauseToJunction;
   final void Function({
     required bool curiosityTapped,
     required bool bibleContextExpanded,
@@ -37,6 +42,7 @@ class ReflectionCard extends ConsumerStatefulWidget {
 
 class _ReflectionCardState extends ConsumerState<ReflectionCard> {
   Verse? _verse;
+  bool _showAncientProverb = false;
   bool _showTellMeMore = false;
   bool _curiosityTapped = false;
   bool _bibleContextExpanded = false;
@@ -69,11 +75,23 @@ class _ReflectionCardState extends ConsumerState<ReflectionCard> {
     super.dispose();
   }
 
+  /// For players from non-Christian or questioning backgrounds (`meaning` or
+  /// `god_curious`) in Arrivals, lead with universal wisdom and tuck the
+  /// underlying passage behind an optional curiosity tap so no walls go up on
+  /// Day 1, while church-familiar & practicing players see the full verse right
+  /// away.
+  bool get _useGentleWisdomOnly =>
+      widget.stageId == 'arrivals' &&
+      (widget.lane == Lane.meaning || widget.lane == Lane.godCurious);
+
   bool get _showScriptureReference =>
       widget.reflection.attribution == 'scripture' ||
       (widget.stageId != 'arrivals' && widget.stageId != 'crossroads');
 
   String _attributionHeading() {
+    if (_useGentleWisdomOnly) {
+      return 'A wise saying';
+    }
     switch (widget.reflection.attribution) {
       case 'wise_saying':
         return 'A wise saying';
@@ -93,6 +111,7 @@ class _ReflectionCardState extends ConsumerState<ReflectionCard> {
   Widget build(BuildContext context) {
     final tellMeMore = widget.reflection.tellMeMore;
     final thinkAboutIt = widget.reflection.thinkAboutIt;
+    final hasVerse = _verse != null && _verse!.text.isNotEmpty;
 
     return Card(
       child: Padding(
@@ -114,7 +133,25 @@ class _ReflectionCardState extends ConsumerState<ReflectionCard> {
             ),
             const SizedBox(height: 10),
             Text(widget.wisdomLine, style: WjTextStyles.title),
-            if (_verse != null && _verse!.text.isNotEmpty) ...[
+            if (hasVerse && _useGentleWisdomOnly && !_showAncientProverb) ...[
+              const SizedBox(height: 14),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    unawaited(_audio.play(WjSfx.tap));
+                    setState(() {
+                      _showAncientProverb = true;
+                      _curiosityTapped = true;
+                      _bibleContextExpanded = true;
+                    });
+                  },
+                  icon: const Icon(Icons.menu_book_rounded, size: 18),
+                  label: const Text('Read the ancient proverb behind this'),
+                ),
+              ),
+            ],
+            if (hasVerse && (!_useGentleWisdomOnly || _showAncientProverb)) ...[
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(18),
@@ -235,17 +272,26 @@ class _ReflectionCardState extends ConsumerState<ReflectionCard> {
               child: const Text('Keep walking'),
             ),
             const SizedBox(height: 6),
-            TextButton(
-              onPressed: () {
-                unawaited(_audio.play(WjSfx.tap));
-                widget.onDone(
-                  curiosityTapped: _curiosityTapped,
-                  bibleContextExpanded: _bibleContextExpanded,
-                  reflectionCompleted: false,
-                );
-              },
-              child: const Text('Save reflection for later'),
-            ),
+            if (widget.onPauseToJunction != null)
+              TextButton(
+                onPressed: () {
+                  unawaited(_audio.play(WjSfx.tap));
+                  widget.onPauseToJunction!();
+                },
+                child: const Text('Pause & return to Junction'),
+              )
+            else
+              TextButton(
+                onPressed: () {
+                  unawaited(_audio.play(WjSfx.tap));
+                  widget.onDone(
+                    curiosityTapped: _curiosityTapped,
+                    bibleContextExpanded: _bibleContextExpanded,
+                    reflectionCompleted: false,
+                  );
+                },
+                child: const Text('Save reflection for later'),
+              ),
           ],
         ),
       ),

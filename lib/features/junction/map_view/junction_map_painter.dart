@@ -14,6 +14,7 @@ class JunctionMapPainter extends CustomPainter {
     required this.selectedStageId,
     required this.activeStageId,
     required this.growthCount,
+    this.stageProgress = 0.0,
   });
 
   final List<StageConfig> stages;
@@ -21,6 +22,9 @@ class JunctionMapPainter extends CustomPainter {
   final String selectedStageId;
   final String activeStageId;
   final int growthCount;
+
+  /// Normalized (0..1) progress along the active stage toward the next station.
+  final double stageProgress;
 
   /// Normalized (0..1) station node anchors matching the Junction geometry.
   static List<Offset> nodeOffsets(Size size, int count) {
@@ -145,13 +149,30 @@ class JunctionMapPainter extends CustomPainter {
       Paint()..color = WjColors.accentWarm,
     );
 
-    // Draw station nodes & Guide figure.
+    // Draw station nodes first, then the Guide gliding smoothly along the path.
+    final activeIdx = stages.indexWhere((s) => s.id == activeStageId);
+    final progressClamped = stageProgress.clamp(0.0, 1.0);
+
+    // Light the road progressively as the player walks toward the next station.
+    if (activeIdx >= 0 &&
+        activeIdx < nodes.length - 1 &&
+        progressClamped > 0 &&
+        !unlockedStageIds.contains(stages[activeIdx + 1].id)) {
+      final segPath = _segmentPathForStage(nodes, size, activeIdx);
+      final metrics = segPath.computeMetrics().toList();
+      if (metrics.isNotEmpty) {
+        final m = metrics.first;
+        final partial = m.extractPath(0, m.length * progressClamped);
+        canvas.drawPath(partial.shift(const Offset(3, 5)), shadowRoad);
+        canvas.drawPath(partial, litRoad);
+      }
+    }
+
     for (var i = 0; i < nodes.length; i++) {
       final stage = stages[i];
       final pos = nodes[i];
       final unlocked = unlockedStageIds.contains(stage.id);
       final selected = stage.id == selectedStageId;
-      final isActive = stage.id == activeStageId;
 
       if (selected) {
         canvas.drawCircle(
@@ -178,11 +199,52 @@ class JunctionMapPainter extends CustomPainter {
               ? WjColors.figureLightOutline
               : WjColors.figureDarkOutline,
       );
-
-      if (isActive) {
-        _drawGuide(canvas, Offset(pos.dx + 22, pos.dy + 12));
-      }
     }
+
+    // Place Guide figure gradually moving along the path toward the next junction.
+    if (activeIdx >= 0 && activeIdx < nodes.length) {
+      Offset guideAnchor = Offset(
+        nodes[activeIdx].dx + 22,
+        nodes[activeIdx].dy + 12,
+      );
+      if (activeIdx < nodes.length - 1 && progressClamped > 0.01) {
+        final nextUnlocked = unlockedStageIds.contains(stages[activeIdx + 1].id);
+        final visualFraction =
+            nextUnlocked ? progressClamped : (progressClamped * 0.90);
+        final segPath = _segmentPathForStage(nodes, size, activeIdx);
+        final metrics = segPath.computeMetrics().toList();
+        if (metrics.isNotEmpty) {
+          final m = metrics.first;
+          final tangent = m.getTangentForOffset(m.length * visualFraction);
+          if (tangent != null) {
+            guideAnchor = Offset(tangent.position.dx, tangent.position.dy + 4);
+          }
+        }
+      }
+      // Warm soft halo beneath the moving Guide figure.
+      canvas.drawCircle(
+        Offset(guideAnchor.dx, guideAnchor.dy - 10),
+        17,
+        Paint()..color = WjColors.accentWarm.withValues(alpha: 0.28),
+      );
+      _drawGuide(canvas, guideAnchor);
+    }
+  }
+
+  Path _segmentPathForStage(List<Offset> nodes, Size size, int stageIndex) {
+    final a = nodes[stageIndex];
+    final b = nodes[stageIndex + 1];
+    if (stageIndex == 0) {
+      final merge = Offset(size.width * 0.50, size.height * 0.69);
+      return Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(merge.dx, merge.dy, b.dx, b.dy);
+    }
+    final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+    final ctrl = Offset(mid.dx + (a.dx < b.dx ? -18 : 18), mid.dy);
+    return Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
   }
 
   void _drawSegment(
@@ -358,6 +420,7 @@ class JunctionMapPainter extends CustomPainter {
     return old.selectedStageId != selectedStageId ||
         old.activeStageId != activeStageId ||
         old.growthCount != growthCount ||
+        old.stageProgress != stageProgress ||
         old.unlockedStageIds.length != unlockedStageIds.length;
   }
 }

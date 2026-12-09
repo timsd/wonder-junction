@@ -11,44 +11,33 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Study",
-          "matchSlot": "care"
-        },
-        {
-          "label": "Work",
-          "matchSlot": "honesty"
-        },
-        {
-          "label": "Home",
-          "matchSlot": "warmth"
-        },
-        {
-          "label": "Service",
-          "matchSlot": "joy"
-        }
+      "prompt": "Step through everyday work toward Purpose, gathering Care, Integrity, and Joy.",
+      "gridSize": 4,
+      "start": 12,
+      "goal": 3,
+      "startLabel": "Start",
+      "goalLabel": "Purpose",
+      "blocked": [
+        0,
+        4,
+        10,
+        15
       ],
-      "slots": [
-        {
-          "id": "care",
-          "label": "Quiet Care"
-        },
-        {
-          "id": "honesty",
-          "label": "True Integrity"
-        },
-        {
-          "id": "warmth",
-          "label": "Gentle Warmth"
-        },
-        {
-          "id": "joy",
-          "label": "Glad Heart"
-        }
+      "virtues": {
+        "5": "Integrity",
+        "7": "Joy",
+        "13": "Care"
+      },
+      "solution": [
+        12,
+        13,
+        9,
+        5,
+        6,
+        7,
+        3
       ]
     }
   },

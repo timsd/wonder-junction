@@ -11,44 +11,33 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "stones",
     "params": {
-      "order": "free",
-      "figures": [
-        {
-          "label": "Next Step",
-          "matchSlot": "plan"
-        },
-        {
-          "label": "Heavy Goal",
-          "matchSlot": "trust"
-        },
-        {
-          "label": "Busy Mind",
-          "matchSlot": "focus"
-        },
-        {
-          "label": "Open Hand",
-          "matchSlot": "peace"
-        }
+      "prompt": "Trace a steady path from Start to Peace, gathering Plan, Trust, and Focus along the way.",
+      "gridSize": 4,
+      "start": 0,
+      "goal": 15,
+      "startLabel": "Start",
+      "goalLabel": "Peace",
+      "blocked": [
+        4,
+        7,
+        9,
+        12
       ],
-      "slots": [
-        {
-          "id": "plan",
-          "label": "Clear Plan"
-        },
-        {
-          "id": "trust",
-          "label": "Steady Trust"
-        },
-        {
-          "id": "focus",
-          "label": "Calm Focus"
-        },
-        {
-          "id": "peace",
-          "label": "Quiet Peace"
-        }
+      "virtues": {
+        "1": "Plan",
+        "6": "Trust",
+        "11": "Focus"
+      },
+      "solution": [
+        0,
+        1,
+        5,
+        6,
+        10,
+        11,
+        15
       ]
     }
   },

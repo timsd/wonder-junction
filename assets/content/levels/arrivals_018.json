@@ -11,35 +11,35 @@
     "all"
   ],
   "puzzle": {
-    "type": "path",
+    "type": "sort",
     "params": {
-      "order": "sequence",
-      "figures": [
+      "prompt": "Sort anxious thoughts from steady courage.",
+      "leftLabel": "Set Down",
+      "rightLabel": "Carry Forward",
+      "cards": [
         {
-          "label": "Fear",
-          "matchSlot": "peace"
+          "text": "Believing you have to face storms alone",
+          "bucket": "left"
         },
         {
-          "label": "Weakness",
-          "matchSlot": "strength"
+          "text": "Remembering you are held and steady",
+          "bucket": "right"
         },
         {
-          "label": "Dismay",
-          "matchSlot": "help"
-        }
-      ],
-      "slots": [
-        {
-          "id": "peace",
-          "label": "Be Still"
+          "text": "Imagining the worst every evening",
+          "bucket": "left"
         },
         {
-          "id": "strength",
-          "label": "Strength"
+          "text": "Taking one calm breath before acting",
+          "bucket": "right"
         },
         {
-          "id": "help",
-          "label": "Upheld"
+          "text": "Hiding fear behind harsh walls",
+          "bucket": "left"
+        },
+        {
+          "text": "Sharing the load with trusted help",
+          "bucket": "right"
         }
       ]
     }
