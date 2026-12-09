@@ -281,9 +281,9 @@ async function main() {
                   language: 'en-US',
                   text:
                     `Wonder Junction v${versionName}:\n` +
-                    `• Seamless Keep Walking flow, one-tap Continue, and an animated Guide gliding along your Junction path.\n` +
-                    `• 2 new puzzle mechanics: Lighten the Load (Arrivals) & Stepping Stones 4x4 grid (Crossroads–Bridge).\n` +
-                    `• Private "Open the Door" prayer moment with welcoming Scripture promises & lane-tailored journeys.`,
+                    `• Seamless return to the app after Paystack support checkout via deep link.\n` +
+                    `• Quick Support button right in the Junction & Home Station header.\n` +
+                    `• Full 68-walk journey, 8 calm puzzle types, and in-app Play Store update notices.`,
                 },
               ],
             },

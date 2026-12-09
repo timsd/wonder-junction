@@ -25,11 +25,11 @@ abstract final class AppwriteConfig {
 
   static const String currentAppVersion = String.fromEnvironment(
     'WONDER_APP_VERSION',
-    defaultValue: '1.0.4',
+    defaultValue: '1.0.5',
   );
   static const int currentAppBuild = int.fromEnvironment(
     'WONDER_APP_BUILD',
-    defaultValue: 5,
+    defaultValue: 6,
   );
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.alive.wonderjunction';
@@ -67,7 +67,7 @@ abstract final class AppwriteConfig {
   );
   static const String paystackCallbackUrl = String.fromEnvironment(
     'PAYSTACK_CALLBACK_URL',
-    defaultValue: 'https://app.alivenigeria.org/donation.html?status=callback',
+    defaultValue: 'https://pay.alivenigeria.org/payment/return?app=wonder_junction',
   );
   static const String paystackWebhookUrl = String.fromEnvironment(
     'PAYSTACK_WEBHOOK_URL',
@@ -79,7 +79,7 @@ abstract final class AppwriteConfig {
   );
   static const String supportCheckoutUrl = String.fromEnvironment(
     'WONDER_DONATION_URL',
-    defaultValue: 'https://app.alivenigeria.org/donation.html',
+    defaultValue: 'https://app.alivenigeria.org/donation.html?app=wonder_junction',
   );
 
   static const String pushEndpoint = String.fromEnvironment(

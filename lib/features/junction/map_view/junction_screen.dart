@@ -17,6 +17,7 @@ import '../../home_station/home_station_screen.dart';
 import '../../levels/level_models.dart';
 import '../../levels/level_play_screen.dart';
 import '../../onboarding/first_journey/route_lane.dart';
+import '../../support/support_project_screen.dart';
 import '../stage_progress/progression_service.dart';
 import '../stage_progress/stage_config.dart';
 import 'junction_map_painter.dart';
@@ -256,7 +257,7 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
+                        padding: const EdgeInsets.fromLTRB(16, 12, 10, 4),
                         child: Row(
                           children: [
                             SvgPicture.asset(
@@ -272,12 +273,16 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                 children: [
                                   Text(
                                     'The Junction',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: WjTextStyles.title.copyWith(
                                       color: WjColors.path,
                                     ),
                                   ),
                                   Text(
                                     '${unlockedIds.length} of ${stages.length} lines open',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: WjTextStyles.caption.copyWith(
                                       color: WjColors.bgGlow,
                                     ),
@@ -285,7 +290,56 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                 ],
                               ),
                             ),
+                            Tooltip(
+                              message: 'Support this project',
+                              child: Material(
+                                color: WjColors.accentWarm.withValues(alpha: 0.18),
+                                shape: StadiumBorder(
+                                  side: BorderSide(
+                                    color: WjColors.accentWarm.withValues(alpha: 0.65),
+                                  ),
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(WjRadii.pill),
+                                  onTap: () {
+                                    unawaited(audio.play(WjSfx.tap));
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const SupportProjectScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 7,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.volunteer_activism_rounded,
+                                          size: 18,
+                                          color: WjColors.accentWarm,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'Support',
+                                          style: WjTextStyles.caption.copyWith(
+                                            color: WjColors.accentWarm,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 12.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
                             IconButton(
+                              visualDensity: VisualDensity.compact,
                               tooltip: audioSettings.quietMode
                                   ? 'Quiet mode on'
                                   : 'Sound settings',
@@ -304,6 +358,7 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                               ),
                             ),
                             IconButton(
+                              visualDensity: VisualDensity.compact,
                               tooltip: 'Settings',
                               onPressed: () {
                                 unawaited(audio.play(WjSfx.tap));

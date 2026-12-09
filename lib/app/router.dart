@@ -9,6 +9,17 @@ import '../features/splash/splash_screen.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
+    redirect: (context, state) {
+      // Handle post-Paystack deep link (`wonderjunction://payment/callback?...`)
+      if (state.uri.scheme == 'wonderjunction' && state.uri.host == 'payment') {
+        return '/junction';
+      }
+      if (state.uri.path == '/payment/callback' ||
+          state.uri.path == '/callback') {
+        return '/junction';
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',

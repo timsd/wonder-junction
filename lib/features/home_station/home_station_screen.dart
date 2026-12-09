@@ -107,6 +107,21 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
                             ),
                           ),
                         ),
+                        IconButton(
+                          tooltip: 'Support this project',
+                          onPressed: () {
+                            unawaited(audio.play(WjSfx.tap));
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const SupportProjectScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.volunteer_activism_rounded,
+                            color: WjColors.accentWarm,
+                          ),
+                        ),
                       ],
                     ),
                   ),
