@@ -565,6 +565,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome home.'), findsOneWidget);
+    expect(find.textContaining('Luke 11:13'), findsOneWidget);
+    expect(find.textContaining('1 John 5:14-15'), findsOneWidget);
     expect(find.textContaining('Luke 15:7'), findsOneWidget);
     expect(find.textContaining('John 6:37'), findsOneWidget);
     expect(find.textContaining('2 Corinthians 5:17'), findsOneWidget);

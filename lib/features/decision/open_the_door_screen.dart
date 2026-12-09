@@ -51,17 +51,29 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
   Future<void> _loadVerses() async {
     final bible = ref.read(bibleProvider);
     final rev = await bible.getVerse('Revelation 3:20');
-    final luke = await bible.getVerse('Luke 15:7');
-    final john = await bible.getVerse('John 6:37');
+    final luke11 = await bible.getVerse('Luke 11:13');
+    final firstJohn5 = await bible.getVerse('1 John 5:14-15');
+    final luke15 = await bible.getVerse('Luke 15:7');
+    final john6 = await bible.getVerse('John 6:37');
     final cor = await bible.getVerse('2 Corinthians 5:17');
     if (!mounted) return;
     setState(() {
       _revVerse = rev;
       _welcomePromises = [
-        if (luke.text.isNotEmpty)
-          (heading: 'Heaven rejoices over you today', verse: luke),
-        if (john.text.isNotEmpty)
-          (heading: 'Jesus welcomes you with open arms', verse: john),
+        if (luke11.text.isNotEmpty)
+          (
+            heading: 'Your Heavenly Father gladly gives His Holy Spirit when you ask',
+            verse: luke11,
+          ),
+        if (firstJohn5.text.isNotEmpty)
+          (
+            heading: 'Confidence that God hears your prayer right now',
+            verse: firstJohn5,
+          ),
+        if (luke15.text.isNotEmpty)
+          (heading: 'Heaven rejoices over you today', verse: luke15),
+        if (john6.text.isNotEmpty)
+          (heading: 'Jesus welcomes you with open arms', verse: john6),
         if (cor.text.isNotEmpty)
           (heading: 'A brand-new beginning in Christ', verse: cor),
       ];
