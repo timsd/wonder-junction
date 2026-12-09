@@ -19,7 +19,20 @@ abstract final class AppwriteConfig {
   static const String profilesCollectionId = 'player_profiles';
   static const String followupCollectionId = 'followup_requests';
   static const String donationsCollectionId = 'donations';
+  static const String appMetaTableId = 'app_meta';
+  static const String latestReleaseRowId = 'latest_release';
   static const String followupAlertFunctionId = 'followup_alert';
+
+  static const String currentAppVersion = String.fromEnvironment(
+    'WONDER_APP_VERSION',
+    defaultValue: '1.0.4',
+  );
+  static const int currentAppBuild = int.fromEnvironment(
+    'WONDER_APP_BUILD',
+    defaultValue: 5,
+  );
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.alive.wonderjunction';
 
   static const int responseSlaMinutes = 10;
 

@@ -20,6 +20,10 @@ const TARGET_ROLE_LABELS = new Set([
   'amtc_director',
 ]);
 
+// In-container cooldown map to prevent repeated spam pushes per user/IP.
+const PRAYER_PUSH_COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 hours
+const recentPrayerPushes = new Map();
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -159,8 +163,25 @@ export default async ({ req, res, log, error }) => {
     const apiKey = req.headers['x-appwrite-key'] || process.env.APPWRITE_API_KEY;
 
     // Anonymous celebration push to AMTC Directors & Admins when someone prays
-    // "Open the Door" to follow Jesus (zero PII transmitted).
+    // "Open the Door" to follow Jesus (zero PII transmitted, rate-limited per user).
     if (body.type === 'open_the_door_prayer') {
+      const callerKey = String(
+        req.headers['x-appwrite-user-id'] ||
+        req.headers['x-forwarded-for'] ||
+        'anon',
+      ).trim();
+      const nowMs = Date.now();
+      const lastSent = recentPrayerPushes.get(callerKey) || 0;
+      if (nowMs - lastSent < PRAYER_PUSH_COOLDOWN_MS) {
+        log(`Rate-limited duplicate open_the_door_prayer push for caller.`);
+        return res.json({ ok: true, pushSent: false, rateLimited: true });
+      }
+      recentPrayerPushes.set(callerKey, nowMs);
+      if (recentPrayerPushes.size > 500) {
+        const oldestKey = recentPrayerPushes.keys().next().value;
+        recentPrayerPushes.delete(oldestKey);
+      }
+
       const pushEndpoint = (process.env.ALIVE_MAIN_ENDPOINT || endpoint || '').replace(/\/v1\/?$/, '');
       const pushProjectId = process.env.ALIVE_MAIN_PROJECT_ID || projectId;
       const pushApiKey = process.env.ALIVE_MAIN_API_KEY || apiKey;

@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/storage/local_profile.dart';
 import '../../../core/time/reminder_service.dart';
+import '../../../core/update/app_update_service.dart';
 import '../../daily/daily_devotional_screen.dart';
 import '../../daily/streak_service.dart';
 import '../../home_station/home_station_screen.dart';
@@ -190,6 +192,7 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
     final profile = ref.watch(localProfileProvider);
     final audioSettings = ref.watch(audioSettingsProvider);
     final audio = ref.read(audioServiceProvider);
+    final availableUpdate = ref.watch(availableAppUpdateProvider);
 
     return stagesAsync.when(
       loading: () => const Scaffold(
@@ -314,6 +317,35 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                           ],
                         ),
                       ),
+                      if (availableUpdate != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                          child: _AppUpdateBanner(
+                            info: availableUpdate,
+                            onUpdate: () {
+                              unawaited(audio.play(WjSfx.tap));
+                              final uri = Uri.tryParse(
+                                availableUpdate.playStoreUrl,
+                              );
+                              if (uri != null) {
+                                unawaited(
+                                  launchUrl(
+                                    uri,
+                                    mode: LaunchMode.externalApplication,
+                                  ),
+                                );
+                              }
+                            },
+                            onDismiss: () {
+                              unawaited(audio.play(WjSfx.tap));
+                              unawaited(
+                                ref
+                                    .read(availableAppUpdateProvider.notifier)
+                                    .dismissCurrentUpdate(),
+                              );
+                            },
+                          ),
+                        ),
                       if (newlyOpenedStage != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
@@ -508,6 +540,73 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _AppUpdateBanner extends StatelessWidget {
+  const _AppUpdateBanner({
+    required this.info,
+    required this.onUpdate,
+    required this.onDismiss,
+  });
+
+  final AppUpdateInfo info;
+  final VoidCallback onUpdate;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      decoration: BoxDecoration(
+        color: WjColors.path,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: WjColors.bgMid, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.system_update_rounded,
+            color: WjColors.bgMid,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'New update ready (v${info.latestVersion})',
+                  style: const TextStyle(
+                    fontFamily: WjTextStyles.fontFamily,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: WjColors.ink,
+                  ),
+                ),
+                const Text(
+                  'Update on Google Play for the newest puzzles & improvements.',
+                  style: WjTextStyles.caption,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          FilledButton(
+            onPressed: onUpdate,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            child: const Text('Update'),
+          ),
+          IconButton(
+            tooltip: 'Dismiss update notice',
+            onPressed: onDismiss,
+            icon: const Icon(Icons.close_rounded, color: WjColors.inkSoft),
+          ),
+        ],
+      ),
     );
   }
 }

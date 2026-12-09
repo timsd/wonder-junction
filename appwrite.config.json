@@ -92,6 +92,22 @@
         { "key": "createdAt", "type": "string", "size": 64, "required": true },
         { "key": "updatedAt", "type": "string", "size": 64, "required": true }
       ]
+    },
+    {
+      "$id": "app_meta",
+      "$permissions": [
+        "read(\"any\")"
+      ],
+      "databaseId": "wonder_junction_db",
+      "name": "App Release Metadata",
+      "documentSecurity": false,
+      "attributes": [
+        { "key": "latestVersion", "type": "string", "size": 32, "required": true },
+        { "key": "latestBuild", "type": "integer", "required": true },
+        { "key": "playStoreUrl", "type": "string", "size": 256, "required": true },
+        { "key": "releaseNotes", "type": "string", "size": 500, "required": false },
+        { "key": "updatedAt", "type": "string", "size": 64, "required": true }
+      ]
     }
   ],
   "functions": [

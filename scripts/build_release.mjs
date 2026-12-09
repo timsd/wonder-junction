@@ -35,14 +35,27 @@ const paystackPublicKey = testMode
   ? (env.PAYSTACK_TEST_PUBLIC_KEY || '')
   : (env.PAYSTACK_LIVE_PUBLIC_KEY || '');
 
+// Parse pubspec.yaml version (e.g. 1.0.4+5) so the in-app update checker always
+// knows the exact bundled versionName & buildNumber without manual edits.
+let appVersionName = '1.0.4';
+let appBuildNumber = '5';
+try {
+  const pub = fs.readFileSync(path.resolve(process.cwd(), 'pubspec.yaml'), 'utf8');
+  const m = pub.match(/^version:\s*([^\s+]+)\+(\d+)/m);
+  if (m) {
+    appVersionName = m[1];
+    appBuildNumber = m[2];
+  }
+} catch {}
+
 const publicDefines = {
+  WONDER_APP_VERSION: appVersionName,
+  WONDER_APP_BUILD: appBuildNumber,
   WONDER_APPWRITE_ENDPOINT: env.WONDER_APPWRITE_ENDPOINT || env.APPWRITE_ENDPOINT,
   WONDER_APPWRITE_PROJECT_ID: env.WONDER_APPWRITE_PROJECT_ID,
   WONDER_APPWRITE_DATABASE_ID: env.WONDER_APPWRITE_DATABASE_ID,
   KEEPERS_OF_KINGDOM_URL: env.KEEPERS_OF_KINGDOM_URL,
   WONDER_DONATION_URL: env.WONDER_DONATION_URL,
-  PAYSTACK_TEST_MODE: String(testMode),
-  PAYSTACK_PUBLIC_KEY: paystackPublicKey,
   PAYSTACK_CALLBACK_URL: env.PAYSTACK_CALLBACK_URL,
   SENDER_EMAIL: env.SENDER_EMAIL,
   RECEIPT_SENDER_EMAIL: env.RECEIPT_SENDER_EMAIL,

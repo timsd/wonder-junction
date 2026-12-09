@@ -23,7 +23,7 @@ if (fs.existsSync('.env')) {
 const PACKAGE_NAME = process.env.ANDROID_PACKAGE_NAME || 'com.alive.wonderjunction';
 const TRACK = (process.argv[2] && !process.argv[2].startsWith('--'))
   ? process.argv[2]
-  : (process.env.PLAY_STORE_TRACK || 'beta');
+  : (process.env.PLAY_STORE_TRACK || 'production');
 const CHECK_ONLY = process.argv.includes('--check');
 const UPDATE_LISTING_ONLY = process.argv.includes('--update-listing');
 const UPLOAD_ASSETS_ONLY = process.argv.includes('--upload-assets');
@@ -303,6 +303,51 @@ async function main() {
       throw new Error(`Commit edit failed: ${commitRes.status} ${await commitRes.text()}`);
     }
     console.log(`Published versionCode ${versionCode} (${versionName}) to [${tracks.join(', ')}] track(s).`);
+
+    // Automatically publish latest production release metadata to Appwrite so
+    // older installs see a calm "Update on Google Play" banner automatically.
+    if (tracks.includes('production')) {
+      const endpoint = (process.env.APPWRITE_ENDPOINT || 'https://api.alivenigeria.org/v1').replace(/\/v1\/?$/, '') + '/v1';
+      const projectId = (process.env.WONDER_APPWRITE_PROJECT_ID || '').trim();
+      const apiKey = (process.env.APPWRITE_API_KEY || process.env['APPWRITE-API-KEY'] || '').trim();
+      const databaseId = (process.env.WONDER_APPWRITE_DATABASE_ID || 'wonder_junction_db').trim();
+      if (projectId && apiKey) {
+        const metaPayload = {
+          latestVersion: versionName,
+          latestBuild: Number(versionCode),
+          playStoreUrl: `https://play.google.com/store/apps/details?id=${PACKAGE_NAME}`,
+          releaseNotes: `Wonder Junction v${versionName} is now available on Google Play with fresh puzzles and improvements.`,
+          updatedAt: new Date().toISOString(),
+        };
+        const headers = {
+          'X-Appwrite-Project': projectId,
+          'X-Appwrite-Key': apiKey,
+          'Content-Type': 'application/json',
+        };
+        const rowUrl = `${endpoint}/tablesdb/${encodeURIComponent(databaseId)}/tables/app_meta/rows/latest_release`;
+        let syncRes = await fetch(rowUrl, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ data: metaPayload }),
+        });
+        if (!syncRes.ok && syncRes.status === 404) {
+          syncRes = await fetch(`${endpoint}/tablesdb/${encodeURIComponent(databaseId)}/tables/app_meta/rows`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              rowId: 'latest_release',
+              data: metaPayload,
+              permissions: ['read("any")'],
+            }),
+          });
+        }
+        if (syncRes.ok) {
+          console.log(`Synced latest_release (${versionName}+${versionCode}) to Appwrite app_meta.`);
+        } else {
+          console.warn(`Appwrite app_meta sync notice (${syncRes.status}): ${await syncRes.text()}`);
+        }
+      }
+    }
   }
 
   main().catch((err) => {

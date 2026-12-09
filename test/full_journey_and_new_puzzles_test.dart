@@ -8,6 +8,7 @@ import 'package:wonder_junction/core/audio/audio_service.dart';
 import 'package:wonder_junction/core/haptics/haptics_service.dart';
 import 'package:wonder_junction/core/storage/app_prefs.dart';
 import 'package:wonder_junction/core/storage/local_profile.dart';
+import 'package:wonder_junction/core/update/app_update_service.dart';
 import 'package:wonder_junction/features/decision/open_the_door_screen.dart';
 import 'package:wonder_junction/features/junction/stage_progress/stage_config.dart';
 import 'package:wonder_junction/features/levels/level_models.dart';
@@ -571,5 +572,27 @@ void main() {
     expect(find.textContaining('John 6:37'), findsOneWidget);
     expect(find.textContaining('2 Corinthians 5:17'), findsOneWidget);
     expect(container.read(localProfileProvider)?.surrenderedAt, isNotNull);
+  });
+
+  test('isUpdateNewer accurately detects newer Play Store builds and versions', () {
+    const newerBuild = AppUpdateInfo(
+      latestVersion: '1.0.4',
+      latestBuild: 6,
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.alive.wonderjunction',
+    );
+    const sameBuild = AppUpdateInfo(
+      latestVersion: '1.0.4',
+      latestBuild: 5,
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.alive.wonderjunction',
+    );
+    const newerSemver = AppUpdateInfo(
+      latestVersion: '1.1.0',
+      latestBuild: 5,
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.alive.wonderjunction',
+    );
+
+    expect(isUpdateNewer(remote: newerBuild, currentBuild: 5, currentVersion: '1.0.4'), isTrue);
+    expect(isUpdateNewer(remote: sameBuild, currentBuild: 5, currentVersion: '1.0.4'), isFalse);
+    expect(isUpdateNewer(remote: newerSemver, currentBuild: 5, currentVersion: '1.0.4'), isTrue);
   });
 }
