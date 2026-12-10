@@ -202,8 +202,58 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                      child: Card(
-                        child: Padding(
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Positioned(
+                            top: -22,
+                            left: -12,
+                            right: -12,
+                            child: IgnorePointer(
+                              child: Container(
+                                height: 220,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(36),
+                                  gradient: RadialGradient(
+                                    center: Alignment.topCenter,
+                                    radius: 1.05,
+                                    colors: [
+                                      WjColors.stageGold.withValues(
+                                        alpha: hasCommitted ? 0.38 : 0.24,
+                                      ),
+                                      WjColors.accentWarm.withValues(
+                                        alpha: hasCommitted ? 0.16 : 0.08,
+                                      ),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (hasCommitted) ...[
+                            Positioned(
+                              top: -6,
+                              left: 18,
+                              child: Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 18,
+                                color: WjColors.accentWarm.withValues(alpha: 0.72),
+                              ),
+                            ),
+                            Positioned(
+                              top: 6,
+                              right: 22,
+                              child: Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 15,
+                                color: WjColors.stageGold.withValues(alpha: 0.75),
+                              ),
+                            ),
+                          ],
+                          Card(
+                            child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -314,6 +364,8 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
                             ],
                           ),
                         ),
+                      ),
+                        ],
                       ),
                     ),
                   ),

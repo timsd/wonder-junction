@@ -46,7 +46,7 @@ class AppwritePushScheduler implements ReminderScheduler {
 
     if (_initialized) return;
     const initSettings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('@drawable/ic_notification'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
@@ -179,6 +179,9 @@ class AppwritePushScheduler implements ReminderScheduler {
         channelDescription: _channelDesc,
         importance: Importance.high,
         priority: Priority.high,
+        icon: '@drawable/ic_notification',
+        largeIcon: DrawableResourceAndroidBitmap('ic_notification_large'),
+        color: Color(0xFFE5B94D),
         playSound: true,
         enableVibration: true,
         autoCancel: true,

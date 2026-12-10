@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,9 +33,43 @@ class HomeStationScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeStationScreen> createState() => _HomeStationScreenState();
 }
 
-class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
+class _HomeStationScreenState extends ConsumerState<HomeStationScreen>
+    with SingleTickerProviderStateMixin {
   /// Optional manual override so players can inspect any step freely.
   int? _manualStepIndex;
+  late final AnimationController _arrivalCtrl;
+  bool _arrivalBannerSettled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrivalCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _arrivalBannerSettled = true);
+        }
+      });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(ref.read(audioServiceProvider).play(WjSfx.unlock));
+      final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      if (reduceMotion) {
+        _arrivalCtrl.value = 1.0;
+        setState(() => _arrivalBannerSettled = true);
+      } else {
+        _arrivalCtrl.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _arrivalCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _openKeepersHandoff(StageHandoff handoff) async {
     final audio = ref.read(audioServiceProvider);
@@ -91,6 +126,9 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
     if (mounted) {
       // Automatically advance focus to Step 2 after they return from praying.
       final prayedNow = ref.read(localProfileProvider)?.surrenderedAt != null;
+      if (prayedNow) {
+        unawaited(ref.read(audioServiceProvider).play(WjSfx.unlock));
+      }
       setState(() {
         if (prayedNow) _manualStepIndex = 1;
       });
@@ -236,6 +274,18 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          // Gentle arrival lantern celebration banner before settling into Step 1
+                          _ArrivalCelebrationBanner(
+                            animation: _arrivalCtrl,
+                            settled: _arrivalBannerSettled,
+                          ),
+
+                          if (hasPrayed && hasFollowup)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 12),
+                              child: _AllStepsUnlockedChip(),
+                            ),
+
                           // Focused "What's Next" primary action card
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 240),
@@ -246,6 +296,7 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
                                     : _buildStep3GrowCard(
                                         handoff,
                                         hasFollowup,
+                                        allUnlocked: hasPrayed && hasFollowup,
                                       ),
                           ),
 
@@ -329,8 +380,7 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
   }
 
   Widget _buildStep1PrayCard(bool hasPrayed) {
-    return Card(
-      key: const ValueKey('home_step_1'),
+    final card = Card(
       child: Padding(
         padding: const EdgeInsets.all(22),
         child: Column(
@@ -405,6 +455,52 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
         ),
       ),
     );
+    if (!hasPrayed) {
+      return KeyedSubtree(
+        key: const ValueKey('home_step_1'),
+        child: card,
+      );
+    }
+    return Stack(
+      key: const ValueKey('home_step_1'),
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          top: -6,
+          bottom: -6,
+          left: -6,
+          right: -6,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: RadialGradient(
+                  center: Alignment.topCenter,
+                  radius: 1.15,
+                  colors: [
+                    WjColors.stageGold.withValues(alpha: 0.34),
+                    WjColors.accentWarm.withValues(alpha: 0.14),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        card,
+        Positioned(
+          top: -4,
+          right: 14,
+          child: IgnorePointer(
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 18,
+              color: WjColors.accentWarm.withValues(alpha: 0.85),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildStep2NextStepCard(bool hasPrayed) {
@@ -451,7 +547,11 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
     );
   }
 
-  Widget _buildStep3GrowCard(StageHandoff handoff, bool hasFollowup) {
+  Widget _buildStep3GrowCard(
+    StageHandoff handoff,
+    bool hasFollowup, {
+    bool allUnlocked = false,
+  }) {
     return Card(
       key: const ValueKey('home_step_3'),
       child: Padding(
@@ -463,8 +563,12 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen> {
               label: hasFollowup
                   ? 'YOUR NEXT CHAPTER · STEP 3'
                   : 'STEP 3 · GROW DEEPER',
-              completed: false,
+              completed: allUnlocked,
             ),
+            if (allUnlocked) ...[
+              const SizedBox(height: 8),
+              const _AllStepsUnlockedChip(),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [
@@ -665,6 +769,119 @@ class _QuickOptionRow extends StatelessWidget {
             color: WjColors.pathDot.withValues(alpha: 0.35),
           ),
       ],
+    );
+  }
+}
+
+class _ArrivalCelebrationBanner extends StatelessWidget {
+  const _ArrivalCelebrationBanner({
+    required this.animation,
+    required this.settled,
+  });
+
+  final Animation<double> animation;
+  final bool settled;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final t = animation.value;
+        final pulse = settled ? 0.0 : (0.5 - 0.5 * math.cos(t * math.pi * 4));
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              colors: [
+                WjColors.stageGold.withValues(alpha: 0.24 + 0.16 * pulse),
+                WjColors.accentWarm.withValues(alpha: 0.16 + 0.14 * pulse),
+              ],
+            ),
+            border: Border.all(
+              color: WjColors.stageGold.withValues(alpha: 0.50 + 0.30 * pulse),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: WjColors.accentWarm.withValues(alpha: 0.12 + 0.16 * pulse),
+                blurRadius: 12 + 8 * pulse,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: WjColors.stageGold.withValues(alpha: 0.28 + 0.18 * pulse),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.wb_twilight_rounded,
+                  size: 18,
+                  color: WjColors.stageGold,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'You arrived at Home Station',
+                  style: WjTextStyles.caption.copyWith(
+                    color: WjColors.path,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: WjColors.accentWarm.withValues(alpha: 0.72 + 0.28 * pulse),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AllStepsUnlockedChip extends StatelessWidget {
+  const _AllStepsUnlockedChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: WjColors.stageGold.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: WjColors.stageGold.withValues(alpha: 0.65)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.verified_rounded,
+            size: 16,
+            color: WjColors.stageGold,
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              'All steps unlocked — Keep growing',
+              style: WjTextStyles.caption.copyWith(
+                color: WjColors.path,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

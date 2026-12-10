@@ -138,7 +138,7 @@ class JunctionMapPainter extends CustomPainter {
     _drawGrowthProps(canvas, size);
 
     // Sparkle above Home Station.
-    final sparkCenter = Offset(w * 0.50, h * 0.055);
+    final sparkCenter = Offset(w * 0.50, h * 0.045);
     canvas.drawCircle(
       sparkCenter,
       26,
@@ -148,6 +148,12 @@ class JunctionMapPainter extends CustomPainter {
       _starPath(sparkCenter.dx, sparkCenter.dy, 15),
       Paint()..color = WjColors.accentWarm,
     );
+
+    // Warm Home Station house & lantern art anchored behind the final stop.
+    if (nodes.length >= 5) {
+      final homeUnlocked = unlockedStageIds.contains(stages[4].id);
+      _drawHomeStationArt(canvas, nodes[4], homeUnlocked);
+    }
 
     // Draw station nodes first, then the Guide gliding smoothly along the path.
     final activeIdx = stages.indexWhere((s) => s.id == activeStageId);
@@ -377,6 +383,121 @@ class JunctionMapPainter extends CustomPainter {
       Paint()..color = WjColors.path,
     );
     canvas.drawPath(roof, Paint()..color = WjColors.accentWarm);
+  }
+
+  /// Warm Home Station sanctuary house & glowing doorway lantern at the final stop.
+  void _drawHomeStationArt(Canvas canvas, Offset nodeCenter, bool unlocked) {
+    final center = Offset(nodeCenter.dx, nodeCenter.dy - 22);
+    final wallColor = unlocked
+        ? WjColors.path
+        : WjColors.path.withValues(alpha: 0.34);
+    final roofColor = unlocked
+        ? WjColors.stageGold
+        : WjColors.figureDarkOutline.withValues(alpha: 0.55);
+    final outlineColor = unlocked
+        ? WjColors.figureLightOutline
+        : WjColors.figureDarkOutline.withValues(alpha: 0.65);
+
+    if (unlocked) {
+      canvas.drawCircle(
+        Offset(center.dx, center.dy - 2),
+        34,
+        Paint()..color = WjColors.stageGold.withValues(alpha: 0.22),
+      );
+      canvas.drawCircle(
+        Offset(center.dx, center.dy + 2),
+        22,
+        Paint()..color = WjColors.accentWarm.withValues(alpha: 0.28),
+      );
+    }
+
+    // House walls
+    final walls = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(center.dx, center.dy + 6),
+        width: 38,
+        height: 22,
+      ),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(walls, Paint()..color = wallColor);
+    canvas.drawRRect(
+      walls,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = outlineColor,
+    );
+
+    // Chimney
+    canvas.drawRect(
+      Rect.fromLTWH(center.dx + 8, center.dy - 17, 5.5, 11),
+      Paint()..color = unlocked ? WjColors.stageSunrise : outlineColor,
+    );
+
+    // Pitched welcome roof
+    final roof = Path()
+      ..moveTo(center.dx - 24, center.dy - 3)
+      ..lineTo(center.dx, center.dy - 20)
+      ..lineTo(center.dx + 24, center.dy - 3)
+      ..close();
+    canvas.drawPath(roof, Paint()..color = roofColor);
+    canvas.drawPath(
+      roof,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeJoin = StrokeJoin.round
+        ..color = outlineColor,
+    );
+
+    // Arched glowing doorway ("Open the Door")
+    final doorRect = RRect.fromRectAndCorners(
+      Rect.fromLTWH(center.dx - 5.5, center.dy + 3, 11, 14),
+      topLeft: const Radius.circular(5.5),
+      topRight: const Radius.circular(5.5),
+    );
+    canvas.drawRRect(
+      doorRect,
+      Paint()
+        ..color = unlocked
+            ? WjColors.accentWarm
+            : WjColors.figureDark.withValues(alpha: 0.7),
+    );
+
+    // Warm side windows
+    final windowPaint = Paint()
+      ..color = unlocked
+          ? const Color(0xFFFEF08A)
+          : WjColors.figureDark.withValues(alpha: 0.55);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(center.dx - 15, center.dy + 2, 6, 6),
+        const Radius.circular(1.5),
+      ),
+      windowPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(center.dx + 9, center.dy + 2, 6, 6),
+        const Radius.circular(1.5),
+      ),
+      windowPaint,
+    );
+
+    // Porch lantern dot right beside the doorway
+    if (unlocked) {
+      canvas.drawCircle(
+        Offset(center.dx + 23, center.dy + 5),
+        5.5,
+        Paint()..color = WjColors.accentWarm.withValues(alpha: 0.45),
+      );
+      canvas.drawCircle(
+        Offset(center.dx + 23, center.dy + 5),
+        2.6,
+        Paint()..color = const Color(0xFFFFFBEB),
+      );
+    }
   }
 
   void _drawGuide(Canvas canvas, Offset feet) {
