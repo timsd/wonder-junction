@@ -113,7 +113,9 @@ class _PendingCheckout {
 /// Supports NGN and USD (foreign currencies default to USD, matching ALIVE-NG
 /// main app) and initializes real Paystack checkout via ALIVE-NG's Core API.
 class SupportProjectScreen extends ConsumerStatefulWidget {
-  const SupportProjectScreen({super.key});
+  const SupportProjectScreen({super.key, this.initialReference});
+
+  final String? initialReference;
 
   @override
   ConsumerState<SupportProjectScreen> createState() =>
@@ -147,6 +149,18 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _records = ref.read(donationServiceProvider).records;
+    final incomingRef = widget.initialReference?.trim();
+    if (incomingRef != null && incomingRef.isNotEmpty) {
+      _pending = _PendingCheckout(
+        tier: _selected,
+        reference: incomingRef,
+        email: _emailCtrl.text.trim(),
+        currency: _currency,
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_verifyPending(autoTriggered: true));
+      });
+    }
   }
 
   @override

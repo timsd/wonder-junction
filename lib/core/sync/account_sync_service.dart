@@ -65,6 +65,11 @@ class AccountSyncService extends Notifier<SyncAccountState> {
     final client = ref.read(appwriteClientProvider);
     if (AppwriteConfig.isConfigured && client != null) {
       final account = Account(client);
+      // Clear any pre-existing anonymous session (created by push/followup/donation)
+      // so email/password session creation never throws `user_session_already_exists`.
+      try {
+        await account.deleteSession(sessionId: 'current');
+      } catch (_) {}
       final defaultName = cleanEmail.split('@').first.trim().isNotEmpty
           ? cleanEmail.split('@').first.trim()
           : 'Wonder Junction Player';

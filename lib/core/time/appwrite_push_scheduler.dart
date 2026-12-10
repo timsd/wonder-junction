@@ -71,7 +71,7 @@ class AppwritePushScheduler implements ReminderScheduler {
         (msg) {
           debugPrint('Appwrite Push received (neutral): ${payload.body}');
         },
-        background: true,
+        background: false,
         title: payload.title,
         retry: true,
       );

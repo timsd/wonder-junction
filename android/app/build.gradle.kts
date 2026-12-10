@@ -31,6 +31,13 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Uncompressed, 16 KB page-size aligned native libraries for Android 15+ Play Store policy.
+            useLegacyPackaging = false
+        }
+    }
+
     val keystoreProperties = Properties()
     val keystorePropertiesFile = rootProject.file("key.properties")
     if (keystorePropertiesFile.exists()) {
