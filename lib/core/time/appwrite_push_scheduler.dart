@@ -44,12 +44,20 @@ class AppwritePushScheduler implements ReminderScheduler {
     try {
       final account = Account(client);
       String userId;
+      String currentName = '';
       try {
         final user = await account.get();
         userId = user.$id;
+        currentName = user.name.trim();
       } catch (_) {
         final session = await account.createAnonymousSession();
         userId = session.userId;
+      }
+
+      if (currentName.isEmpty) {
+        try {
+          await account.updateName(name: 'Wonder Junction Player');
+        } catch (_) {}
       }
 
       client.setPushClientId(

@@ -54,12 +54,25 @@ class AppwriteFollowupService implements FollowupService {
       try {
         final account = Account(_client);
         String userId;
+        String currentName = '';
         try {
           final user = await account.get();
           userId = user.$id;
+          currentName = user.name.trim();
         } catch (_) {
           final session = await account.createAnonymousSession();
           userId = session.userId;
+        }
+
+        // Persist the player's name on the Appwrite Auth account so Auth -> Users
+        // never shows blank names for follow-up contacts or players.
+        final desiredName = (request.firstName?.trim().isNotEmpty ?? false)
+            ? request.firstName!.trim()
+            : (currentName.isEmpty ? 'Wonder Junction Guest' : '');
+        if (desiredName.isNotEmpty && desiredName != currentName) {
+          try {
+            await account.updateName(name: desiredName);
+          } catch (_) {}
         }
 
         final tables = TablesDB(_client);

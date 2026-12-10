@@ -65,6 +65,9 @@ class AccountSyncService extends Notifier<SyncAccountState> {
     final client = ref.read(appwriteClientProvider);
     if (AppwriteConfig.isConfigured && client != null) {
       final account = Account(client);
+      final defaultName = cleanEmail.split('@').first.trim().isNotEmpty
+          ? cleanEmail.split('@').first.trim()
+          : 'Wonder Junction Player';
       try {
         await account.createEmailPasswordSession(
           email: cleanEmail,
@@ -75,6 +78,7 @@ class AccountSyncService extends Notifier<SyncAccountState> {
           userId: ID.unique(),
           email: cleanEmail,
           password: password,
+          name: defaultName,
         );
         await account.createEmailPasswordSession(
           email: cleanEmail,
@@ -83,6 +87,11 @@ class AccountSyncService extends Notifier<SyncAccountState> {
       }
       final sdkUser = await account.get();
       userId = sdkUser.$id;
+      if (sdkUser.name.trim().isEmpty) {
+        try {
+          await account.updateName(name: defaultName);
+        } catch (_) {}
+      }
 
       if (profile != null) {
         final tables = TablesDB(client);
