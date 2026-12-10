@@ -11,7 +11,10 @@ class AboutScreen extends StatelessWidget {
 
   static final Uri _contactEmailUri =
       Uri(scheme: 'mailto', path: 'app@alivenigeria.org');
-  static final Uri _policiesUri = Uri.parse('https://policies.zavolah.com');
+  static final Uri _privacyUri =
+      Uri.parse('https://app.alivenigeria.org/privacy');
+  static final Uri _termsUri =
+      Uri.parse('https://app.alivenigeria.org/terms');
 
   Future<void> _openUrl(BuildContext context, Uri uri) async {
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -165,10 +168,24 @@ class AboutScreen extends StatelessWidget {
                                   const Text('·', style: WjTextStyles.caption),
                                   InkWell(
                                     onTap: () =>
-                                        _openUrl(context, _policiesUri),
+                                        _openUrl(context, _privacyUri),
                                     borderRadius: BorderRadius.circular(4),
                                     child: Text(
-                                      'policies.zavolah.com',
+                                      'Privacy Policy',
+                                      style: WjTextStyles.caption.copyWith(
+                                        color: WjColors.bgMid,
+                                        decoration: TextDecoration.underline,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const Text('·', style: WjTextStyles.caption),
+                                  InkWell(
+                                    onTap: () =>
+                                        _openUrl(context, _termsUri),
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Text(
+                                      'Terms',
                                       style: WjTextStyles.caption.copyWith(
                                         color: WjColors.bgMid,
                                         decoration: TextDecoration.underline,

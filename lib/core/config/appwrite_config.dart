@@ -75,7 +75,8 @@ abstract final class AppwriteConfig {
   );
   static const String keepersOfKingdomUrl = String.fromEnvironment(
     'KEEPERS_OF_KINGDOM_URL',
-    defaultValue: '',
+    defaultValue:
+        'https://play.google.com/store/apps/details?id=com.aliveng.keepersofthekingdom',
   );
   static const String supportCheckoutUrl = String.fromEnvironment(
     'WONDER_DONATION_URL',

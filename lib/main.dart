@@ -9,6 +9,7 @@ import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/audio/audio_service.dart';
 import 'core/storage/app_prefs.dart';
+import 'core/sync/account_sync_service.dart';
 import 'core/time/appwrite_push_scheduler.dart';
 import 'core/time/reminder_service.dart';
 import 'features/daily/daily_devotional_repository.dart';
@@ -69,6 +70,21 @@ class _WonderJunctionAppState extends ConsumerState<WonderJunctionApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Restore previously enabled daily OS reminder on launch & verify sync session
+      final reminder = ref.read(reminderServiceProvider);
+      final scheduler = ref.read(reminderSchedulerProvider);
+      if (scheduler is AppwritePushScheduler && reminder.enabled) {
+        unawaited(
+          scheduler.restoreIfEnabled(
+            enabled: reminder.enabled,
+            time: reminder.time,
+            payload: ReminderService.neutralPayload,
+          ),
+        );
+      }
+      unawaited(ref.read(accountSyncServiceProvider.notifier).validateSession());
+    });
   }
 
   @override
@@ -86,6 +102,7 @@ class _WonderJunctionAppState extends ConsumerState<WonderJunctionApp>
       unawaited(audio.pauseMusic());
     } else if (state == AppLifecycleState.resumed) {
       unawaited(audio.resumeMusic());
+      unawaited(ref.read(accountSyncServiceProvider.notifier).validateSession());
     }
   }
 

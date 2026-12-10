@@ -281,9 +281,9 @@ async function main() {
                 language: 'en-US',
                 text:
                   `Wonder Junction v${versionName}:\n` +
-                    `• Seamless return to the app after support checkout.\n` +
-              `• Quick Support button right in the Junction & Home Station header.\n` +
-              `• Full 68-walk journey, 8 calm puzzle types, and in-app Play Store update notices.`,
+                  `• Guided Home Station & Swipeable Open the Door Promises: Step-by-step Welcome Home and Holy Spirit promise cards, plus a clear 3-step Home Station.\n` +
+                  `• Support Upgrades: High-contrast white Support button, NGN & USD currency selection, and instant Paystack return verification.\n` +
+                  `• Android 15 Edge-to-Edge & Cloud Sync Fixes: Full edge-to-edge compliance and reliable journey backup.`,
                 },
         ],
       },

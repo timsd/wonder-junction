@@ -69,6 +69,10 @@ class AppPrefs {
     await _prefs.remove(WjPrefKeys.reminderHour);
     await _prefs.remove(WjPrefKeys.reminderMinute);
     await _prefs.remove(WjPrefKeys.reminderPrePromptShown);
+    await _prefs.remove('wj.followup_receipt_v1');
+    await _prefs.remove('wj.sync_email');
+    await _prefs.remove('wj.sync_user_id');
+    await _prefs.remove('wj.last_synced_at');
   }
 }
 

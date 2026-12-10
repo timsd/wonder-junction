@@ -538,10 +538,8 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
 class _PromiseQuoteBox extends StatelessWidget {
   const _PromiseQuoteBox({
     required this.verse,
-    this.heading,
   });
 
-  final String? heading;
   final Verse verse;
 
   @override
@@ -558,16 +556,6 @@ class _PromiseQuoteBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (heading != null) ...[
-            Text(
-              heading!,
-              style: WjTextStyles.caption.copyWith(
-                fontWeight: FontWeight.w800,
-                color: WjColors.bgMid,
-              ),
-            ),
-            const SizedBox(height: 6),
-          ],
           Text(
             '"${verse.text}"',
             style: WjTextStyles.verse,

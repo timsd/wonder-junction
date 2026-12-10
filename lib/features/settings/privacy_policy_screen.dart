@@ -10,7 +10,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 
   static final Uri _alivePolicyUri =
-      Uri.parse('https://app.alivenigeria.org/privacy-policy.html');
+      Uri.parse('https://app.alivenigeria.org/privacy');
+  static final Uri _aliveTermsUri =
+      Uri.parse('https://app.alivenigeria.org/terms');
 
   Future<void> _openUrl(BuildContext context, Uri uri) async {
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -101,7 +103,19 @@ class PrivacyPolicyScreen extends StatelessWidget {
                                       _openUrl(context, _alivePolicyUri),
                                   icon: const Icon(Icons.open_in_new_rounded),
                                   label: const Text(
-                                    'Read full Privacy Policy & Terms',
+                                    'Read full Privacy Policy',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () =>
+                                      _openUrl(context, _aliveTermsUri),
+                                  icon: const Icon(Icons.description_outlined),
+                                  label: const Text(
+                                    'Read Terms of Service',
                                   ),
                                 ),
                               ),

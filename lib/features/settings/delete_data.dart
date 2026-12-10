@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
+import '../../core/storage/app_prefs.dart';
 import '../../core/storage/local_profile.dart';
 import '../../core/sync/account_sync_service.dart';
 import '../../core/time/reminder_service.dart';
@@ -26,10 +27,16 @@ class _DeleteDataScreenState extends ConsumerState<DeleteDataScreen> {
   Future<void> _performDelete() async {
     if (_deleting) return;
     setState(() => _deleting = true);
-    await ref.read(followupServiceProvider).withdrawAll();
+    try {
+      await ref.read(followupServiceProvider).withdrawAll();
+    } catch (_) {}
     await ref.read(accountSyncServiceProvider.notifier).deleteRemoteData();
     await ref.read(reminderServiceProvider.notifier).disable();
     await ref.read(localProfileProvider.notifier).deleteProfile();
+    await ref.read(appPrefsProvider).clearAllForDeletion();
+    ref.invalidate(localProfileProvider);
+    ref.invalidate(accountSyncServiceProvider);
+    ref.invalidate(reminderServiceProvider);
     unawaited(ref.read(audioServiceProvider).play(WjSfx.tap));
     if (mounted) {
       context.go('/first-journey');

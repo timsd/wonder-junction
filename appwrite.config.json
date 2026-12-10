@@ -141,6 +141,36 @@
         "messages.write",
         "users.read"
       ]
+    },
+    {
+      "$id": "delete_account",
+      "name": "Wonder Junction Delete Account",
+      "runtime": "node-20.0",
+      "specification": "s-0.5vcpu-512mb",
+      "entrypoint": "src/main.js",
+      "path": "appwrite_functions/deleteAccount",
+      "execute": [
+        "users"
+      ],
+      "enabled": true,
+      "logging": true,
+      "events": [],
+      "schedule": "",
+      "timeout": 30,
+      "commands": "npm install",
+      "scopes": [
+        "databases.read",
+        "databases.write",
+        "tables.read",
+        "tables.write",
+        "rows.read",
+        "rows.write",
+        "documents.read",
+        "documents.write",
+        "sessions.write",
+        "users.read",
+        "users.write"
+      ]
     }
   ]
 }

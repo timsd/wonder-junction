@@ -152,24 +152,93 @@ class AccountSyncService extends Notifier<SyncAccountState> {
     );
   }
 
+  /// Re-validates the backend Appwrite session on startup / resume so if the
+  /// synced account was deleted on another device, local sync state auto-resets.
+  Future<void> validateSession() async {
+    final client = ref.read(appwriteClientProvider);
+    if (!AppwriteConfig.isConfigured || client == null) return;
+    if (!state.syncEnabled && state.userId == null) return;
+    try {
+      await Account(client).get().timeout(const Duration(seconds: 8));
+    } on AppwriteException catch (e) {
+      if (e.code == 401 ||
+          e.type == 'user_unauthorized' ||
+          (e.type?.contains('session') ?? false)) {
+        final prefs = ref.read(appPrefsProvider);
+        await prefs.remove(_syncEmailKey);
+        await prefs.remove(_syncUserIdKey);
+        await prefs.remove(_lastSyncedKey);
+        final profile = ref.read(localProfileProvider);
+        if (profile != null && profile.syncConsent) {
+          await ref
+              .read(profileRepositoryProvider)
+              .save(profile.copyWith(syncConsent: false));
+          ref.invalidate(localProfileProvider);
+        }
+        state = const SyncAccountState(syncEnabled: false);
+      }
+    } catch (_) {
+      // Offline — preserve local state until reachable
+    }
+  }
+
   Future<void> deleteRemoteData() async {
     final prefs = ref.read(appPrefsProvider);
     final client = ref.read(appwriteClientProvider);
-    final userId = state.userId;
 
-    if (AppwriteConfig.isConfigured && client != null && userId != null) {
+    if (AppwriteConfig.isConfigured && client != null) {
+      String? activeUserId = state.userId;
+      bool hasActiveSession = false;
       try {
-        await TablesDB(client).deleteRow(
-          databaseId: AppwriteConfig.databaseId,
-          tableId: AppwriteConfig.profilesCollectionId,
-          rowId: userId,
-        );
-      } catch (e) {
-        debugPrint('Remote profile delete notice: $e');
-      }
-      try {
-        await Account(client).deleteSession(sessionId: 'current');
+        final sdkUser =
+            await Account(client).get().timeout(const Duration(seconds: 8));
+        activeUserId = sdkUser.$id;
+        hasActiveSession = true;
       } catch (_) {}
+
+      if (hasActiveSession && activeUserId != null) {
+        // 1. Primary path: server-side `delete_account` function deletes
+        //    player_profiles, followup_requests PII, all sessions, and the
+        //    Appwrite Auth account itself (for both synced and anonymous users).
+        bool backendDeleted = false;
+        try {
+          final exec = await Functions(client)
+              .createExecution(
+                functionId: 'delete_account',
+                body: jsonEncode({'userId': activeUserId}),
+                xasync: false,
+              )
+              .timeout(const Duration(seconds: 20));
+          if (exec.responseStatusCode >= 200 && exec.responseStatusCode < 300) {
+            backendDeleted = true;
+          }
+        } catch (e) {
+          debugPrint('Wonder Junction delete_account function note: $e');
+        }
+
+        if (!backendDeleted) {
+          // Best-effort fallback if function is unreachable
+          try {
+            await TablesDB(client).deleteRow(
+              databaseId: AppwriteConfig.databaseId,
+              tableId: AppwriteConfig.profilesCollectionId,
+              rowId: activeUserId,
+            );
+          } catch (_) {}
+          try {
+            await Account(client).deleteSessions();
+          } catch (_) {
+            try {
+              await Account(client).deleteSession(sessionId: 'current');
+            } catch (_) {}
+          }
+        } else {
+          // Clear local SDK session cookie after server account deletion
+          try {
+            await Account(client).deleteSession(sessionId: 'current');
+          } catch (_) {}
+        }
+      }
     }
 
     await prefs.remove(_syncEmailKey);

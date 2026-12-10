@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -120,10 +121,34 @@ void main() {
     await tester.tap(find.text('3. Grow'));
     await tester.pumpAndSettle();
     expect(find.text('Keepers of the Kingdom'), findsOneWidget);
+
+    String? launchedUrl;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        final args = call.arguments;
+        if (args is Map && args['url'] is String) {
+          launchedUrl = args['url'] as String;
+        }
+        return true;
+      },
+    );
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      );
+    });
+
     await tester.ensureVisible(find.text('Explore Keepers of the Kingdom'));
     await tester.tap(find.text('Explore Keepers of the Kingdom'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('upcoming discipleship app'), findsOneWidget);
+    expect(
+      launchedUrl,
+      'https://play.google.com/store/apps/details?id=com.aliveng.keepersofthekingdom',
+    );
   });
 
   testWidgets(

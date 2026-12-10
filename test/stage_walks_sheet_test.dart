@@ -129,6 +129,7 @@ void main() {
     expect(find.textContaining('ZavTech'), findsWidgets);
     expect(find.textContaining('Zavolah Limited'), findsWidgets);
     expect(find.textContaining('ALIVE-NG'), findsWidgets);
-    expect(find.text('Read full Privacy Policy & Terms'), findsOneWidget);
+    expect(find.text('Read full Privacy Policy'), findsOneWidget);
+    expect(find.text('Read Terms of Service'), findsOneWidget);
   });
 }

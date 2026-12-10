@@ -146,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
                                     value: reminder.enabled,
                                     onChanged: (v) async {
                                       if (v) {
-                                        await showReminderPrePrompt(
+                                        final ok = await showReminderPrePrompt(
                                           context,
                                           initialTime: reminder.time,
                                           onAccept:
@@ -154,6 +154,16 @@ class SettingsScreen extends ConsumerWidget {
                                           onDecline: reminderNotifier
                                               .markPrePromptDeclined,
                                         );
+                                        if (!ok && context.mounted) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Reminder not enabled. Allow notifications for Wonder Junction in your phone Settings.',
+                                              ),
+                                            ),
+                                          );
+                                        }
                                       } else {
                                         await reminderNotifier.disable();
                                       }
