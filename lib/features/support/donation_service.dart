@@ -11,6 +11,37 @@ import '../../core/storage/local_profile.dart';
 import '../followup/followup_service.dart';
 import 'support_project_screen.dart';
 
+/// Supported currencies for Wonder Junction gifts (matching ALIVE-NG main app).
+///
+/// Only NGN and USD are used; any other foreign currency defaults to USD.
+enum SupportCurrency {
+  ngn('NGN', '₦', 'Naira', 100, 1.0),
+  usd('USD', r'$', 'US Dollar', 1, 1450.0);
+
+  const SupportCurrency(
+    this.code,
+    this.symbol,
+    this.displayName,
+    this.minCustomAmount,
+    this.fallbackRateToNgn,
+  );
+
+  final String code;
+  final String symbol;
+  final String displayName;
+  final int minCustomAmount;
+  final double fallbackRateToNgn;
+
+  String format(int amount) => '$symbol$amount';
+
+  static SupportCurrency fromCode(String? code) {
+    final upper = (code ?? '').trim().toUpperCase();
+    if (upper.isEmpty || upper == 'NGN') return SupportCurrency.ngn;
+    // All non-NGN foreign currencies default cleanly to USD.
+    return SupportCurrency.usd;
+  }
+}
+
 enum DonationStatus {
   initiated('initiated', 'Pending confirmation'),
   verified('verified', 'Verified');
@@ -41,12 +72,18 @@ class CheckoutInitResult {
     this.authorizationUrl,
     this.reference,
     this.errorMessage,
+    this.billedCurrency,
+    this.billedAmountNgn,
+    this.exchangeRate,
   });
 
   final bool ok;
   final String? authorizationUrl;
   final String? reference;
   final String? errorMessage;
+  final String? billedCurrency;
+  final int? billedAmountNgn;
+  final double? exchangeRate;
 }
 
 @immutable
@@ -55,11 +92,13 @@ class DonationVerifyResult {
     required this.state,
     this.message,
     this.amountNgn,
+    this.currency,
   });
 
   final DonationVerifyState state;
   final String? message;
   final int? amountNgn;
+  final String? currency;
 }
 
 @immutable
@@ -144,13 +183,17 @@ class DonationRecord {
   }
 }
 
-/// Calls ALIVE-NG's live Paystack Appwrite function (`paystack_payments`)
-/// to initialize real checkout sessions and verify completed transactions.
+/// Calls ALIVE-NG's always-on Core API (`https://pay.alivenigeria.org/api/paystack`)
+/// with automatic fallback to the Appwrite Function (`paystack_payments`).
 abstract class DonationGateway {
+  Future<double> fetchRateToNgn(SupportCurrency currency);
+
   Future<CheckoutInitResult> initializeCheckout({
     required SupportGiftTier tier,
     required String email,
     required String reference,
+    SupportCurrency currency = SupportCurrency.ngn,
+    double? exchangeRateToNgn,
   });
 
   Future<DonationVerifyResult> verifyTransaction(String reference);
@@ -159,9 +202,41 @@ abstract class DonationGateway {
 class AppwritePaystackGateway implements DonationGateway {
   const AppwritePaystackGateway();
 
+  static const String _alwaysOnPaystackUrl =
+      'https://pay.alivenigeria.org/api/paystack';
+
+  Future<Map<String, dynamic>?> _postAlwaysOn(
+    Map<String, dynamic> payload,
+  ) async {
+    final httpClient = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 12);
+    try {
+      final req = await httpClient.postUrl(Uri.parse(_alwaysOnPaystackUrl));
+      req.headers.set('Content-Type', 'application/json');
+      req.write(jsonEncode(payload));
+      final resp = await req.close().timeout(const Duration(seconds: 18));
+      final raw = await resp.transform(utf8.decoder).join();
+      if (resp.statusCode >= 500) return null;
+      final parsed = raw.isNotEmpty ? jsonDecode(raw) : <String, dynamic>{};
+      if (parsed is Map<String, dynamic>) {
+        return {'_httpStatus': resp.statusCode, ...parsed};
+      }
+      return null;
+    } catch (_) {
+      return null;
+    } finally {
+      httpClient.close(force: true);
+    }
+  }
+
   Future<Map<String, dynamic>> _executeFunction(
     Map<String, dynamic> payload,
   ) async {
+    // Try always-on Core API first (zero cold-start, ~250ms latency)
+    final direct = await _postAlwaysOn(payload);
+    if (direct != null) return direct;
+
+    // Fallback to Appwrite Function execution
     final uri = Uri.parse(
       '${AppwriteConfig.endpoint}/functions/${AppwriteConfig.paystackPaymentsFunctionId}/executions',
     );
@@ -215,19 +290,74 @@ class AppwritePaystackGateway implements DonationGateway {
   }
 
   @override
+  Future<double> fetchRateToNgn(SupportCurrency currency) async {
+    if (currency == SupportCurrency.ngn) return 1.0;
+    try {
+      if (currency == SupportCurrency.usd) {
+        final res = await _postAlwaysOn({
+          'action': 'get_exchange_rate',
+          'currency': 'USD',
+        });
+        final rate = (res?['rate'] as num?)?.toDouble();
+        if (rate != null && rate > 100 && rate < 10000) return rate;
+      }
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 8);
+      try {
+        final req = await client.getUrl(
+          Uri.parse('https://open.er-api.com/v6/latest/${currency.code}'),
+        );
+        final resp = await req.close().timeout(const Duration(seconds: 10));
+        final raw = await resp.transform(utf8.decoder).join();
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          final rates = decoded['rates'];
+          if (rates is Map<String, dynamic>) {
+            final ngn = (rates['NGN'] as num?)?.toDouble();
+            if (ngn != null && ngn > 100 && ngn < 20000) return ngn;
+          }
+        }
+      } finally {
+        client.close(force: true);
+      }
+    } catch (_) {}
+    return currency.fallbackRateToNgn;
+  }
+
+  @override
   Future<CheckoutInitResult> initializeCheckout({
     required SupportGiftTier tier,
     required String email,
     required String reference,
+    SupportCurrency currency = SupportCurrency.ngn,
+    double? exchangeRateToNgn,
   }) async {
     final cleanEmail = email.trim();
-    final amountMinor = tier.amountNgn * 100;
+    final originalAmount = tier.amount;
+
+    // Determine Paystack currency + amount minor units (NGN or USD only):
+    // - NGN: direct NGN
+    // - USD (and any foreign currency): send USD; server tries native USD and
+    //   automatically converts to NGN at live FX rate if needed.
+    final String paystackCurrency = currency.code;
+    final int amountMinor = originalAmount * 100;
+    double? appliedRate = exchangeRateToNgn;
+    int billedAmountNgn = originalAmount;
+
+    if (currency == SupportCurrency.usd) {
+      final rate = (appliedRate != null && appliedRate > 100)
+          ? appliedRate
+          : await fetchRateToNgn(SupportCurrency.usd);
+      appliedRate = rate;
+      billedAmountNgn = (originalAmount * rate).round();
+    }
+
     Map<String, dynamic> buildPayload(String refCode) => {
           'action': 'initialize_transaction',
           'email': cleanEmail,
           'reference': refCode,
           'amount': amountMinor,
-          'currency': 'NGN',
+          'currency': paystackCurrency,
           'callback_url': AppwriteConfig.paystackCallbackUrl,
           'metadata': {
             'donor_email': cleanEmail,
@@ -241,11 +371,13 @@ class AppwritePaystackGateway implements DonationGateway {
             'source': 'wonder_junction_app',
             'tier_id': tier.id,
             'tier_label': tier.label,
-            'currency': 'NGN',
-            'original_currency': 'NGN',
-            'original_amount': tier.amountNgn,
-            'billed_currency': 'NGN',
-            'billed_amount_ngn': tier.amountNgn,
+            'currency': paystackCurrency,
+            'original_currency': currency.code,
+            'original_amount': originalAmount,
+            'billed_currency': paystackCurrency,
+            'billed_amount_ngn': billedAmountNgn,
+            if (appliedRate != null && currency != SupportCurrency.ngn)
+              'exchange_rate': appliedRate,
             'amount_minor': amountMinor,
             'recurring': false,
           },
@@ -255,7 +387,6 @@ class AppwritePaystackGateway implements DonationGateway {
       var refCode = reference;
       var res = await _executeFunction(buildPayload(refCode));
       if (_isTimeout(res)) {
-        // Automatic single retry when container wakes from cold start.
         refCode = '${reference}_r2';
         res = await _executeFunction(buildPayload(refCode));
       }
@@ -266,6 +397,9 @@ class AppwritePaystackGateway implements DonationGateway {
           ok: true,
           authorizationUrl: authUrl,
           reference: (res['reference'] as String?)?.trim() ?? refCode,
+          billedCurrency: (res['currency'] as String?) ?? paystackCurrency,
+          billedAmountNgn: billedAmountNgn,
+          exchangeRate: (res['exchange_rate'] as num?)?.toDouble() ?? appliedRate,
         );
       }
 
@@ -284,31 +418,61 @@ class AppwritePaystackGateway implements DonationGateway {
 
   @override
   Future<DonationVerifyResult> verifyTransaction(String reference) async {
-    try {
-      final res = await _executeFunction({
-        'action': 'verify_transaction',
-        'reference': reference,
-      });
+    Future<Map<String, dynamic>> queryOnce() => _executeFunction({
+          'action': 'verify_transaction',
+          'reference': reference,
+        });
 
-      final statusStr = '${res['status'] ?? ''}'.toLowerCase();
-      final successFlag = res['success'] == true;
+    try {
+      var res = await queryOnce();
+      var statusStr = '${res['status'] ?? ''}'.toLowerCase();
+      var successFlag = res['success'] == true;
+
+      // Paystack occasionally takes 1-2s after browser redirect to flip from
+      // `ongoing`/`pending`/`abandoned` to `success`; retry once smoothly.
+      if (!successFlag &&
+          statusStr != 'success' &&
+          (statusStr.isEmpty ||
+              statusStr == 'pending' ||
+              statusStr == 'ongoing' ||
+              statusStr == 'abandoned')) {
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        res = await queryOnce();
+        statusStr = '${res['status'] ?? ''}'.toLowerCase();
+        successFlag = res['success'] == true;
+      }
+
       if (statusStr == 'success' || successFlag) {
         final verifiedAmount = (res['amount'] as num?)?.round();
+        final verifiedCurrency =
+            (res['currency'] as String?)?.trim().toUpperCase() ?? 'NGN';
         return DonationVerifyResult(
           state: DonationVerifyState.verified,
           amountNgn: verifiedAmount,
+          currency: verifiedCurrency,
           message: 'Payment verified by Paystack.',
         );
       }
 
       final msg = '${res['error'] ?? res['message'] ?? ''}'.trim();
       final lower = '$statusStr ${msg.toLowerCase()}';
-      if (lower.contains('pending') || lower.contains('ongoing')) {
+      if (lower.contains('pending') ||
+          lower.contains('ongoing') ||
+          lower.contains('abandoned')) {
         return DonationVerifyResult(
           state: DonationVerifyState.pending,
           message: msg.isNotEmpty
               ? msg
-              : 'Payment is still awaiting confirmation on Paystack.',
+              : 'Payment has not settled yet on Paystack. Tap "Verify payment" if you completed checkout.',
+        );
+      }
+
+      final httpStatus = (res['_httpStatus'] as int?) ?? 200;
+      if (httpStatus >= 500 || statusStr.isEmpty) {
+        return const DonationVerifyResult(
+          state: DonationVerifyState.error,
+          message:
+              'Could not confirm status with Paystack just now. Tap "Verify payment" to try again.',
         );
       }
 
@@ -338,6 +502,7 @@ abstract class DonationService {
     SupportGiftTier tier, {
     required String reference,
     String? email,
+    String currency = 'NGN',
   });
 }
 
@@ -391,9 +556,17 @@ class AppwriteDonationService implements DonationService {
     final account = Account(client);
     try {
       final user = await account.get();
+      if (user.name.trim().isEmpty) {
+        try {
+          await account.updateName(name: 'Wonder Junction Player');
+        } catch (_) {}
+      }
       return user.$id;
     } catch (_) {
       final session = await account.createAnonymousSession();
+      try {
+        await account.updateName(name: 'Wonder Junction Player');
+      } catch (_) {}
       return session.userId;
     }
   }
@@ -403,8 +576,8 @@ class AppwriteDonationService implements DonationService {
     SupportGiftTier tier, {
     required String reference,
     String? email,
+    String currency = 'NGN',
   }) async {
-    // Idempotent: if already recorded, return existing record.
     final existing = records.toList();
     final already = existing.where((r) => r.reference == reference).firstOrNull;
     if (already != null) return already;
@@ -414,14 +587,17 @@ class AppwriteDonationService implements DonationService {
         ProfileRepository.generateLocalId().replaceAll('-', '').substring(0, 20);
     final cleanEmail =
         (email != null && email.trim().isNotEmpty) ? email.trim() : null;
+    final normCurrency = currency.trim().toUpperCase().isNotEmpty
+        ? currency.trim().toUpperCase()
+        : 'NGN';
 
     var record = DonationRecord(
       id: rawId,
       reference: reference,
       tierId: tier.id,
       label: tier.label,
-      amountNgn: tier.amountNgn,
-      currency: 'NGN',
+      amountNgn: tier.amount,
+      currency: normCurrency,
       email: cleanEmail,
       status: DonationStatus.verified,
       receiptSender: AppwriteConfig.receiptSenderEmail,
@@ -451,8 +627,8 @@ class AppwriteDonationService implements DonationService {
           reference: reference,
           tierId: tier.id,
           label: tier.label,
-          amountNgn: tier.amountNgn,
-          currency: 'NGN',
+          amountNgn: tier.amount,
+          currency: normCurrency,
           email: cleanEmail,
           status: DonationStatus.verified,
           receiptSender: AppwriteConfig.receiptSenderEmail,

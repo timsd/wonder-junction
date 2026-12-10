@@ -31,16 +31,24 @@ class _FakeDonationGateway implements DonationGateway {
   SupportGiftTier? lastTier;
   String? lastEmail;
   String? lastReference;
+  SupportCurrency lastCurrency = SupportCurrency.ngn;
+
+  @override
+  Future<double> fetchRateToNgn(SupportCurrency currency) async =>
+      currency.fallbackRateToNgn;
 
   @override
   Future<CheckoutInitResult> initializeCheckout({
     required SupportGiftTier tier,
     required String email,
     required String reference,
+    SupportCurrency currency = SupportCurrency.ngn,
+    double? exchangeRateToNgn,
   }) async {
     lastTier = tier;
     lastEmail = email;
     lastReference = reference;
+    lastCurrency = currency;
     return CheckoutInitResult(
       ok: true,
       authorizationUrl: 'https://checkout.paystack.com/test-$reference',
@@ -53,6 +61,7 @@ class _FakeDonationGateway implements DonationGateway {
     return DonationVerifyResult(
       state: verifyState,
       amountNgn: lastTier?.amountNgn,
+      currency: lastCurrency.code,
       message: verifyState == DonationVerifyState.failed
           ? 'Transaction failed on Paystack — nothing was recorded.'
           : 'Verified',
@@ -96,11 +105,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to Home Station'), findsOneWidget);
-    expect(find.text('Is there a next step you feel ready for?'), findsOneWidget);
-    expect(find.text('Keepers of the Kingdom'), findsOneWidget);
-    expect(find.text('Support this project'), findsWidgets);
+    expect(find.text('1. Pray'), findsOneWidget);
+    expect(find.text('2. Next Step'), findsOneWidget);
+    expect(find.text('3. Grow'), findsOneWidget);
+    expect(find.text('Open the Door — A Quiet Prayer'), findsOneWidget);
+    expect(find.text('Support'), findsOneWidget);
 
+    // Jump straight to Step 2 even without praying
+    await tester.tap(find.text('2. Next Step'));
+    await tester.pumpAndSettle();
+    expect(find.text('Is there a next step you feel ready for?'), findsOneWidget);
+
+    // Jump to Step 3 Keepers of the Kingdom handoff
+    await tester.tap(find.text('3. Grow'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keepers of the Kingdom'), findsOneWidget);
     await tester.ensureVisible(find.text('Explore Keepers of the Kingdom'));
     await tester.tap(find.text('Explore Keepers of the Kingdom'));
     await tester.pumpAndSettle();

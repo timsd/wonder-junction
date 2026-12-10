@@ -20,30 +20,63 @@ class SupportGiftTier {
 
   final String id;
   final String label;
+
+  /// Major-unit amount in the selected currency (kept named `amountNgn` for
+  /// backward compatibility with existing tests/records).
   final int amountNgn;
+  int get amount => amountNgn;
   final String subtitle;
 }
 
-const supportGiftTiers = <SupportGiftTier>[
-  SupportGiftTier(
-    id: 'support_small',
-    label: 'Small Support Gift',
-    amountNgn: 500,
-    subtitle: '₦500 · A quiet thank-you',
-  ),
-  SupportGiftTier(
-    id: 'support_fellow',
-    label: 'Fellow Explorer Gift',
-    amountNgn: 1000,
-    subtitle: '₦1,000 · Helps fund hosting & audio',
-  ),
-  SupportGiftTier(
-    id: 'support_builder',
-    label: 'Ministry Builder Gift',
-    amountNgn: 5000,
-    subtitle: '₦5,000 · Keeps offline puzzles free',
-  ),
-];
+List<SupportGiftTier> supportGiftTiersFor(SupportCurrency currency) {
+  switch (currency) {
+    case SupportCurrency.ngn:
+      return const <SupportGiftTier>[
+        SupportGiftTier(
+          id: 'support_small',
+          label: 'Small Support Gift',
+          amountNgn: 500,
+          subtitle: '₦500 · A quiet thank-you',
+        ),
+        SupportGiftTier(
+          id: 'support_fellow',
+          label: 'Fellow Explorer Gift',
+          amountNgn: 1000,
+          subtitle: '₦1,000 · Helps fund hosting & audio',
+        ),
+        SupportGiftTier(
+          id: 'support_builder',
+          label: 'Ministry Builder Gift',
+          amountNgn: 5000,
+          subtitle: '₦5,000 · Keeps offline puzzles free',
+        ),
+      ];
+    case SupportCurrency.usd:
+      return const <SupportGiftTier>[
+        SupportGiftTier(
+          id: 'support_small',
+          label: 'Small Support Gift',
+          amountNgn: 2,
+          subtitle: r'$2 · A quiet thank-you',
+        ),
+        SupportGiftTier(
+          id: 'support_fellow',
+          label: 'Fellow Explorer Gift',
+          amountNgn: 5,
+          subtitle: r'$5 · Helps fund hosting & audio',
+        ),
+        SupportGiftTier(
+          id: 'support_builder',
+          label: 'Ministry Builder Gift',
+          amountNgn: 15,
+          subtitle: r'$15 · Keeps offline puzzles free',
+        ),
+      ];
+  }
+}
+
+/// Default NGN tiers preserved for backward compatibility with existing callers/tests.
+final supportGiftTiers = supportGiftTiersFor(SupportCurrency.ngn);
 
 /// Launches the verified Paystack authorization URL returned by the server.
 abstract class SupportCheckoutLauncher {
@@ -66,18 +99,19 @@ class _PendingCheckout {
     required this.tier,
     required this.reference,
     required this.email,
+    required this.currency,
   });
 
   final SupportGiftTier tier;
   final String reference;
   final String email;
+  final SupportCurrency currency;
 }
 
 /// Quiet, optional "Support this project" screen (`design-doc.md` §9).
 ///
-/// Initializes real Paystack checkout via ALIVE-NG's `paystack_payments`
-/// server function and records gifts ONLY after server-side Paystack
-/// verification returns `success`. Failed or cancelled attempts are never saved.
+/// Supports NGN and USD (foreign currencies default to USD, matching ALIVE-NG
+/// main app) and initializes real Paystack checkout via ALIVE-NG's Core API.
 class SupportProjectScreen extends ConsumerStatefulWidget {
   const SupportProjectScreen({super.key});
 
@@ -88,18 +122,25 @@ class SupportProjectScreen extends ConsumerStatefulWidget {
 
 class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
     with WidgetsBindingObserver {
-  static const int _minCustomAmountNgn = 100;
-
-  SupportGiftTier _selected = supportGiftTiers.first;
+  SupportCurrency _currency = SupportCurrency.ngn;
+  int _selectedTierIndex = 0;
   bool _useCustomAmount = false;
   final _customAmountCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+  final Map<SupportCurrency, double> _fxRates = {
+    SupportCurrency.ngn: 1.0,
+  };
+  bool _loadingRate = false;
   bool _busy = false;
   bool _verifying = false;
   String? _statusMessage;
   bool _statusIsError = false;
   _PendingCheckout? _pending;
   List<DonationRecord> _records = const [];
+
+  List<SupportGiftTier> get _tiers => supportGiftTiersFor(_currency);
+  SupportGiftTier get _selected =>
+      _tiers[_selectedTierIndex.clamp(0, _tiers.length - 1)];
 
   @override
   void initState() {
@@ -123,6 +164,25 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
     }
   }
 
+  Future<void> _selectCurrency(SupportCurrency next) async {
+    if (_currency == next) return;
+    unawaited(ref.read(audioServiceProvider).play(WjSfx.pick));
+    setState(() {
+      _currency = next;
+      _statusMessage = null;
+      _loadingRate =
+          next != SupportCurrency.ngn && !_fxRates.containsKey(next);
+    });
+    if (next != SupportCurrency.ngn && !_fxRates.containsKey(next)) {
+      final rate = await ref.read(donationGatewayProvider).fetchRateToNgn(next);
+      if (!mounted) return;
+      setState(() {
+        _fxRates[next] = rate;
+        _loadingRate = false;
+      });
+    }
+  }
+
   int? get _parsedCustomAmount {
     final raw = _customAmountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '');
     if (raw.isEmpty) return null;
@@ -132,12 +192,12 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
   SupportGiftTier? get _effectiveTier {
     if (!_useCustomAmount) return _selected;
     final amount = _parsedCustomAmount;
-    if (amount == null || amount < _minCustomAmountNgn) return null;
+    if (amount == null || amount < _currency.minCustomAmount) return null;
     return SupportGiftTier(
       id: 'support_custom',
       label: 'Custom Support Gift',
       amountNgn: amount,
-      subtitle: '₦$amount · Voluntary gift',
+      subtitle: '${_currency.format(amount)} · Voluntary gift',
     );
   }
 
@@ -153,7 +213,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
       setState(() {
         _statusIsError = true;
         _statusMessage =
-            'Please enter a custom amount of at least ₦$_minCustomAmountNgn.';
+            'Please enter a custom amount of at least ${_currency.format(_currency.minCustomAmount)}.';
       });
       return;
     }
@@ -182,6 +242,8 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
       tier: tier,
       email: email,
       reference: refCode,
+      currency: _currency,
+      exchangeRateToNgn: _fxRates[_currency],
     );
 
     if (!mounted) return;
@@ -222,6 +284,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
         tier: tier,
         reference: activeRef,
         email: email,
+        currency: _currency,
       );
       _statusMessage =
           'Paystack checkout opened. Once you finish paying, return here and we will verify and record your gift.';
@@ -245,18 +308,23 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
 
     switch (result.state) {
       case DonationVerifyState.verified:
-        final verifiedTier = result.amountNgn != null && result.amountNgn! > 0
-            ? SupportGiftTier(
-                id: pending.tier.id,
-                label: pending.tier.label,
-                amountNgn: result.amountNgn!,
-                subtitle: pending.tier.subtitle,
-              )
-            : pending.tier;
+        final settledCurrency =
+            SupportCurrency.fromCode(result.currency ?? pending.currency.code);
+        final verifiedAmount =
+            (result.amountNgn != null && result.amountNgn! > 0)
+                ? result.amountNgn!
+                : pending.tier.amount;
+        final verifiedTier = SupportGiftTier(
+          id: pending.tier.id,
+          label: pending.tier.label,
+          amountNgn: verifiedAmount,
+          subtitle: pending.tier.subtitle,
+        );
         await donations.recordVerified(
           verifiedTier,
           reference: pending.reference,
           email: pending.email,
+          currency: settledCurrency.code,
         );
         unawaited(ref.read(audioServiceProvider).play(WjSfx.join));
         if (!mounted) return;
@@ -266,24 +334,30 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
           _records = donations.records;
           _statusIsError = false;
           _statusMessage =
-              'Thank you! Your gift of ₦${verifiedTier.amountNgn} (Ref: ${pending.reference}) is verified by Paystack and recorded.';
+              'Thank you! Your gift of ${settledCurrency.format(verifiedTier.amount)} (Ref: ${pending.reference}) is verified by Paystack and recorded.';
         });
       case DonationVerifyState.failed:
         setState(() {
           _verifying = false;
-          _pending = null;
+          // On auto-resume, keep `_pending` visible so the user can still tap
+          // "Verify payment" if settlement took an extra moment.
+          if (!autoTriggered) {
+            _pending = null;
+          }
           _statusIsError = true;
-          _statusMessage = result.message ??
-              'This payment was cancelled or failed — nothing was recorded.';
+          _statusMessage = autoTriggered
+              ? 'Paystack has not confirmed this payment yet. If you just paid, tap "Verify payment" below — or tap "Dismiss" if you cancelled.'
+              : (result.message ??
+                  'This payment was cancelled or failed — nothing was recorded.');
         });
       case DonationVerifyState.pending:
         setState(() {
           _verifying = false;
           _statusIsError = false;
           _statusMessage = autoTriggered
-              ? 'Payment has not completed yet on Paystack. Tap "Verify payment" after completing checkout, or tap "Dismiss" if you cancelled.'
+              ? 'Payment is still settling on Paystack. Tap "Verify payment" after completing checkout, or tap "Dismiss" if you cancelled.'
               : (result.message ??
-                  'Payment is still pending on Paystack. Nothing has been recorded yet.');
+                  'Payment is still pending on Paystack. Tap "Verify payment" again in a moment.');
         });
       case DonationVerifyState.error:
         setState(() {
@@ -357,9 +431,15 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
         ? 'Opening Paystack...'
         : _useCustomAmount
             ? (effectiveTier != null
-                ? 'Give Custom Gift (₦${effectiveTier.amountNgn})'
-                : 'Enter custom amount (min ₦$_minCustomAmountNgn)')
-            : 'Give ${_selected.label} (₦${_selected.amountNgn})';
+                ? 'Give Custom Gift (${_currency.format(effectiveTier.amount)})'
+                : 'Enter custom amount (min ${_currency.format(_currency.minCustomAmount)})')
+            : 'Give ${_selected.label} (${_currency.format(_selected.amount)})';
+
+    final currentRate =
+        _fxRates[_currency] ?? _currency.fallbackRateToNgn;
+    final ngnPreview = (effectiveTier != null && _currency != SupportCurrency.ngn)
+        ? (effectiveTier.amount * currentRate).round()
+        : null;
 
     return Scaffold(
       body: WjBackground(
@@ -417,18 +497,65 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
                                 'Every puzzle in Wonder Junction is always free. If it brought a little peace to your day, you can offer a small gift below.',
                                 style: WjTextStyles.body,
                               ),
-                              const SizedBox(height: 18),
-                              for (final tier in supportGiftTiers) ...[
+                              const SizedBox(height: 16),
+
+                              // Currency Selector
+                              Text(
+                                'Choose currency',
+                                style: WjTextStyles.caption.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: WjColors.bgDeep,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final c in SupportCurrency.values)
+                                    ChoiceChip(
+                                      label: Text('${c.symbol} ${c.code}'),
+                                      selected: _currency == c,
+                                      selectedColor: WjColors.gentle,
+                                      side: BorderSide(
+                                        color: _currency == c
+                                            ? WjColors.bgMid
+                                            : WjColors.pathDot
+                                                .withValues(alpha: 0.6),
+                                      ),
+                                      labelStyle: WjTextStyles.caption.copyWith(
+                                        color: WjColors.ink,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                      onSelected: (_) =>
+                                          unawaited(_selectCurrency(c)),
+                                    ),
+                                ],
+                              ),
+                              if (_currency != SupportCurrency.ngn) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  _loadingRate
+                                      ? 'Fetching live USD exchange rate...'
+                                      : ngnPreview != null
+                                          ? 'International & foreign cards default to USD (~₦$ngnPreview NGN via Paystack)'
+                                          : 'International & foreign cards default to USD via Paystack.',
+                                  style: WjTextStyles.caption,
+                                ),
+                              ],
+
+                              const SizedBox(height: 16),
+                              for (var i = 0; i < _tiers.length; i++) ...[
                                 _buildOptionTile(
                                   selected: !_useCustomAmount &&
-                                      _selected.id == tier.id,
-                                  title: tier.label,
-                                  subtitle: tier.subtitle,
+                                      _selectedTierIndex == i,
+                                  title: _tiers[i].label,
+                                  subtitle: _tiers[i].subtitle,
                                   onTap: () {
                                     unawaited(audio.play(WjSfx.pick));
                                     setState(() {
                                       _useCustomAmount = false;
-                                      _selected = tier;
+                                      _selectedTierIndex = i;
                                       _statusMessage = null;
                                     });
                                   },
@@ -439,7 +566,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
                                 selected: _useCustomAmount,
                                 title: 'Custom amount',
                                 subtitle:
-                                    'Choose any amount (minimum ₦$_minCustomAmountNgn)',
+                                    'Choose any amount (minimum ${_currency.format(_currency.minCustomAmount)})',
                                 onTap: () {
                                   unawaited(audio.play(WjSfx.pick));
                                   setState(() {
@@ -457,11 +584,14 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
                                     FilteringTextInputFormatter.digitsOnly,
                                   ],
                                   onChanged: (_) => setState(() {}),
-                                  decoration: const InputDecoration(
-                                    labelText: 'Custom amount (₦)',
-                                    hintText: 'e.g. 2500',
-                                    prefixText: '₦ ',
-                                    border: OutlineInputBorder(),
+                                  decoration: InputDecoration(
+                                    labelText:
+                                        'Custom amount (${_currency.symbol})',
+                                    hintText: _currency == SupportCurrency.ngn
+                                        ? 'e.g. 2500'
+                                        : 'e.g. 10',
+                                    prefixText: '${_currency.symbol} ',
+                                    border: const OutlineInputBorder(),
                                   ),
                                 ),
                               ],
@@ -509,7 +639,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       Text(
-                                        'Awaiting Paystack confirmation · ₦${_pending!.tier.amountNgn}',
+                                        'Awaiting Paystack confirmation · ${_pending!.currency.format(_pending!.tier.amount)}',
                                         style: WjTextStyles.body.copyWith(
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -598,7 +728,7 @@ class _SupportProjectScreenState extends ConsumerState<SupportProjectScreen>
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Text(
-                                                '${record.label} (₦${record.amountNgn}) · ${record.status.displayLabel}',
+                                                '${record.label} (${SupportCurrency.fromCode(record.currency).format(record.amountNgn)}) · ${record.status.displayLabel}',
                                                 style: WjTextStyles.caption
                                                     .copyWith(
                                                   fontWeight: FontWeight.w700,

@@ -293,10 +293,12 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                             Tooltip(
                               message: 'Support this project',
                               child: Material(
-                                color: WjColors.accentWarm.withValues(alpha: 0.18),
+                                color: Colors.white,
+                                elevation: 2,
+                                shadowColor: WjColors.ink.withValues(alpha: 0.2),
                                 shape: StadiumBorder(
                                   side: BorderSide(
-                                    color: WjColors.accentWarm.withValues(alpha: 0.65),
+                                    color: WjColors.path.withValues(alpha: 0.9),
                                   ),
                                 ),
                                 child: InkWell(
@@ -311,7 +313,7 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
+                                      horizontal: 11,
                                       vertical: 7,
                                     ),
                                     child: Row(
@@ -319,14 +321,14 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                                       children: [
                                         const Icon(
                                           Icons.volunteer_activism_rounded,
-                                          size: 18,
-                                          color: WjColors.accentWarm,
+                                          size: 17,
+                                          color: WjColors.bgDeep,
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
                                           'Support',
                                           style: WjTextStyles.caption.copyWith(
-                                            color: WjColors.accentWarm,
+                                            color: WjColors.ink,
                                             fontWeight: FontWeight.w800,
                                             fontSize: 12.5,
                                           ),

@@ -565,12 +565,28 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome home.'), findsOneWidget);
+    // Slide 1: Welcome Home
+    expect(find.text('WELCOME HOME'), findsOneWidget);
+    expect(find.text('God heard your prayer today.'), findsOneWidget);
+
+    // Slide 2: Promise of the Holy Spirit (Luke 11:13)
+    await tester.ensureVisible(find.text('Next: Promise of the Holy Spirit'));
+    await tester.tap(find.text('Next: Promise of the Holy Spirit'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Luke 11:13'), findsOneWidget);
-    expect(find.textContaining('1 John 5:14-15'), findsOneWidget);
-    expect(find.textContaining('Luke 15:7'), findsOneWidget);
-    expect(find.textContaining('John 6:37'), findsOneWidget);
-    expect(find.textContaining('2 Corinthians 5:17'), findsOneWidget);
+
+    // Slide 3..6: Step through each remaining promise card
+    for (final expectedRef in const [
+      '1 John 5:14-15',
+      'Luke 15:7',
+      'John 6:37',
+      '2 Corinthians 5:17',
+    ]) {
+      await tester.ensureVisible(find.text('Next promise'));
+      await tester.tap(find.text('Next promise'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(expectedRef), findsOneWidget);
+    }
     expect(container.read(localProfileProvider)?.surrenderedAt, isNotNull);
   });
 

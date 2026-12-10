@@ -37,7 +37,9 @@ class OpenTheDoorScreen extends ConsumerStatefulWidget {
 
 class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
   Verse? _revVerse;
-  List<({String heading, Verse verse})> _welcomePromises = const [];
+  List<({String badge, String heading, Verse verse})> _welcomePromises = const [];
+  final PageController _promisePageController = PageController();
+  int _promisePage = 0;
   bool _prayedNow = false;
   bool _stillThinking = false;
   bool _saving = false;
@@ -46,6 +48,12 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
   void initState() {
     super.initState();
     unawaited(_loadVerses());
+  }
+
+  @override
+  void dispose() {
+    _promisePageController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadVerses() async {
@@ -62,20 +70,34 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
       _welcomePromises = [
         if (luke11.text.isNotEmpty)
           (
+            badge: 'Promise of the Holy Spirit',
             heading: 'Your Heavenly Father gladly gives His Holy Spirit when you ask',
             verse: luke11,
           ),
         if (firstJohn5.text.isNotEmpty)
           (
+            badge: 'Assurance of Prayer',
             heading: 'Confidence that God hears your prayer right now',
             verse: firstJohn5,
           ),
         if (luke15.text.isNotEmpty)
-          (heading: 'Heaven rejoices over you today', verse: luke15),
+          (
+            badge: 'Joy in Heaven',
+            heading: 'Heaven rejoices over you today',
+            verse: luke15,
+          ),
         if (john6.text.isNotEmpty)
-          (heading: 'Jesus welcomes you with open arms', verse: john6),
+          (
+            badge: 'Open Arms',
+            heading: 'Jesus welcomes you and will never turn you away',
+            verse: john6,
+          ),
         if (cor.text.isNotEmpty)
-          (heading: 'A brand-new beginning in Christ', verse: cor),
+          (
+            badge: 'New Life',
+            heading: 'A brand-new beginning in Christ',
+            verse: cor,
+          ),
       ];
     });
   }
@@ -88,9 +110,15 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
     try {
       final account = Account(client);
       try {
-        await account.get();
+        final user = await account.get();
+        if (user.name.trim().isEmpty) {
+          await account.updateName(name: 'Wonder Junction Player');
+        }
       } catch (_) {
         await account.createAnonymousSession();
+        try {
+          await account.updateName(name: 'Wonder Junction Player');
+        } catch (_) {}
       }
       final functions = Functions(client);
       await functions.createExecution(
@@ -242,59 +270,7 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
                                 const SizedBox(height: 18),
                               ],
                               if (hasCommitted) ...[
-                                Container(
-                                  padding: const EdgeInsets.all(18),
-                                  decoration: BoxDecoration(
-                                    color: WjColors.gentle,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: WjColors.bgMid,
-                                      width: 1.4,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Welcome home.',
-                                        style: WjTextStyles.title.copyWith(
-                                          color: WjColors.bgMid,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      const Text(
-                                        'God hears a sincere prayer the very moment you speak it — not because our words are perfect, but because His love and promise are completely faithful. The ALIVE-NG prayer team is rejoicing and lifting you up anonymously in prayer right now.\n\n'
-                                        'Hold close to these promises welcoming you into God’s family:',
-                                        style: WjTextStyles.body,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (_welcomePromises.isNotEmpty) ...[
-                                  const SizedBox(height: 14),
-                                  for (final item in _welcomePromises) ...[
-                                    _PromiseQuoteBox(
-                                      heading: item.heading,
-                                      verse: item.verse,
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                ],
-                                const SizedBox(height: 6),
-                                const Text(
-                                  'Whenever you feel ready, baptism at Home Station is a joyful next step to celebrate your new life in Christ — and your identity stays completely private unless you choose to reach out.',
-                                  style: WjTextStyles.caption,
-                                ),
-                                const SizedBox(height: 16),
-                                FilledButton(
-                                  onPressed: _exitCleanly,
-                                  child: Text(
-                                    widget.onContinueWalking != null
-                                        ? 'Continue walking'
-                                        : 'Return to Home Station',
-                                  ),
-                                ),
+                                _buildWelcomeCarousel(context),
                               ] else if (_stillThinking) ...[
                                 Container(
                                   padding: const EdgeInsets.all(16),
@@ -347,6 +323,214 @@ class _OpenTheDoorScreenState extends ConsumerState<OpenTheDoorScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildWelcomeCarousel(BuildContext context) {
+    final totalSlides = 1 + _welcomePromises.length;
+    final currentIdx = _promisePage.clamp(0, totalSlides - 1);
+    final isLast = currentIdx >= totalSlides - 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Slide or tap Next to read one promise at a time (${currentIdx + 1} of $totalSlides)',
+          textAlign: TextAlign.center,
+          style: WjTextStyles.caption,
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 310,
+          child: PageView.builder(
+            controller: _promisePageController,
+            itemCount: totalSlides,
+            onPageChanged: (index) {
+              unawaited(ref.read(audioServiceProvider).play(WjSfx.pick));
+              setState(() => _promisePage = index);
+            },
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return SingleChildScrollView(
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: WjColors.gentle,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: WjColors.bgMid,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: WjColors.bgMid.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            'WELCOME HOME',
+                            style: WjTextStyles.caption.copyWith(
+                              color: WjColors.bgDeep,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'God heard your prayer today.',
+                          style: WjTextStyles.title.copyWith(
+                            color: WjColors.bgDeep,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'God hears a sincere prayer the very moment you speak it — not because our words are perfect, but because His love and promise are completely faithful.\n\n'
+                          'The ALIVE-NG prayer team is rejoicing and lifting you up anonymously in prayer right now. Swipe right to read God’s promises to you, beginning with the gift of the Holy Spirit.',
+                          style: WjTextStyles.body,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              final item = _welcomePromises[index - 1];
+              final isFinalPromise = index == totalSlides - 1;
+              return SingleChildScrollView(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: WjColors.bgMid.withValues(alpha: 0.4),
+                      width: 1.4,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: WjColors.gentle,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          item.badge.toUpperCase(),
+                          style: WjTextStyles.caption.copyWith(
+                            color: WjColors.bgDeep,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        item.heading,
+                        style: WjTextStyles.title.copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 12),
+                      _PromiseQuoteBox(verse: item.verse),
+                      if (isFinalPromise) ...[
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Whenever you feel ready, Home Station is waiting with your gentle next step — and your identity stays private unless you choose to reach out.',
+                          style: WjTextStyles.caption,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(totalSlides, (i) {
+            final active = i == currentIdx;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              width: active ? 22 : 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: active
+                    ? WjColors.bgMid
+                    : WjColors.pathDot.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (currentIdx > 0) ...[
+              OutlinedButton(
+                onPressed: () {
+                  _promisePageController.previousPage(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                child: const Text('Back'),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: isLast
+                    ? _exitCleanly
+                    : () {
+                        _promisePageController.nextPage(
+                          duration: const Duration(milliseconds: 280),
+                          curve: Curves.easeOutCubic,
+                        );
+                      },
+                icon: Icon(
+                  isLast
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.arrow_forward_rounded,
+                ),
+                label: Text(
+                  isLast
+                      ? (widget.onContinueWalking != null
+                          ? 'Continue walking'
+                          : 'Continue to Home Station')
+                      : (currentIdx == 0
+                          ? 'Next: Promise of the Holy Spirit'
+                          : 'Next promise'),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (!isLast) ...[
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: _exitCleanly,
+            child: Text(
+              widget.onContinueWalking != null
+                  ? 'Continue walking now'
+                  : 'Go to Home Station',
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
