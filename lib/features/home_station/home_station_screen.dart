@@ -163,68 +163,80 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen>
               constraints: const BoxConstraints(maxWidth: 540),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 16, 6),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: 'Back to Junction',
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: WjColors.path,
-                          ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: WjColors.ink.withValues(alpha: 0.42),
+                      border: Border(
+                        bottom: BorderSide(
+                          color: WjColors.path.withValues(alpha: 0.28),
+                          width: 1,
                         ),
-                        Expanded(
-                          child: Text(
-                            widget.stage.name,
-                            style: WjTextStyles.title.copyWith(
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 16, 8),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Back to Junction',
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: const Icon(
+                              Icons.arrow_back_rounded,
                               color: WjColors.path,
                             ),
                           ),
-                        ),
-                        Material(
-                          color: Colors.white,
-                          elevation: 2,
-                          shadowColor: WjColors.ink.withValues(alpha: 0.2),
-                          shape: StadiumBorder(
-                            side: BorderSide(
-                              color: WjColors.path.withValues(alpha: 0.9),
+                          Expanded(
+                            child: Text(
+                              widget.stage.name,
+                              style: WjTextStyles.title.copyWith(
+                                color: WjColors.path,
+                              ),
                             ),
                           ),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(WjRadii.pill),
-                            onTap: _openSupport,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 7,
+                          Material(
+                            color: Colors.white,
+                            elevation: 2,
+                            shadowColor: WjColors.ink.withValues(alpha: 0.2),
+                            shape: StadiumBorder(
+                              side: BorderSide(
+                                color: WjColors.path.withValues(alpha: 0.9),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.volunteer_activism_rounded,
-                                    size: 17,
-                                    color: WjColors.bgDeep,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    'Support',
-                                    style: WjTextStyles.caption.copyWith(
-                                      color: WjColors.ink,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12.5,
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(WjRadii.pill),
+                              onTap: _openSupport,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 7,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.volunteer_activism_rounded,
+                                      size: 17,
+                                      color: WjColors.bgDeep,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Support',
+                                      style: WjTextStyles.caption.copyWith(
+                                        color: WjColors.ink,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 6),
 
                   // Clean 3-step guided journey bar so the player always sees
                   // what action is next and can jump freely at any time.
@@ -794,19 +806,19 @@ class _ArrivalCelebrationBanner extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              colors: [
-                WjColors.stageGold.withValues(alpha: 0.24 + 0.16 * pulse),
-                WjColors.accentWarm.withValues(alpha: 0.16 + 0.14 * pulse),
-              ],
-            ),
+            color: WjColors.path,
             border: Border.all(
-              color: WjColors.stageGold.withValues(alpha: 0.50 + 0.30 * pulse),
+              color: Color.lerp(
+                const Color(0xFFD97706),
+                const Color(0xFFF59E0B),
+                pulse,
+              )!,
+              width: 1.4,
             ),
             boxShadow: [
               BoxShadow(
-                color: WjColors.accentWarm.withValues(alpha: 0.12 + 0.16 * pulse),
-                blurRadius: 12 + 8 * pulse,
+                color: WjColors.ink.withValues(alpha: 0.14 + 0.08 * pulse),
+                blurRadius: 10 + 6 * pulse,
                 spreadRadius: 1,
               ),
             ],
@@ -815,14 +827,14 @@ class _ArrivalCelebrationBanner extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: WjColors.stageGold.withValues(alpha: 0.28 + 0.18 * pulse),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFEF3C7),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.wb_twilight_rounded,
                   size: 18,
-                  color: WjColors.stageGold,
+                  color: Color(0xFFB45309),
                 ),
               ),
               const SizedBox(width: 10),
@@ -830,16 +842,16 @@ class _ArrivalCelebrationBanner extends StatelessWidget {
                 child: Text(
                   'You arrived at Home Station',
                   style: WjTextStyles.caption.copyWith(
-                    color: WjColors.path,
+                    color: WjColors.ink,
                     fontWeight: FontWeight.w800,
-                    fontSize: 13,
+                    fontSize: 13.5,
                   ),
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.auto_awesome_rounded,
-                size: 16,
-                color: WjColors.accentWarm.withValues(alpha: 0.72 + 0.28 * pulse),
+                size: 17,
+                color: Color(0xFFB45309),
               ),
             ],
           ),
@@ -857,9 +869,9 @@ class _AllStepsUnlockedChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: WjColors.stageGold.withValues(alpha: 0.18),
+        color: const Color(0xFFFEF3C7),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: WjColors.stageGold.withValues(alpha: 0.65)),
+        border: Border.all(color: const Color(0xFFD97706)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -868,14 +880,14 @@ class _AllStepsUnlockedChip extends StatelessWidget {
           const Icon(
             Icons.verified_rounded,
             size: 16,
-            color: WjColors.stageGold,
+            color: Color(0xFFB45309),
           ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               'All steps unlocked — Keep growing',
               style: WjTextStyles.caption.copyWith(
-                color: WjColors.path,
+                color: WjColors.ink,
                 fontWeight: FontWeight.w800,
               ),
             ),

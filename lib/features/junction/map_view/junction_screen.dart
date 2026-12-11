@@ -375,6 +375,12 @@ class _JunctionScreenState extends ConsumerState<JunctionScreen> {
                           ],
                         ),
                       ),
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: WjColors.path.withValues(alpha: 0.26),
+                      ),
+                      const SizedBox(height: 4),
                       if (availableUpdate != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),

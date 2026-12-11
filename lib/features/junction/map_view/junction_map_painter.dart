@@ -137,7 +137,10 @@ class JunctionMapPainter extends CustomPainter {
     // Place-growth props beside the path (trees, lamp, bench, village).
     _drawGrowthProps(canvas, size);
 
-    // Sparkle above Home Station.
+    // Sparkle above Home Station (shown cleanly until Bridge Line is reached).
+    final reachedBridge = (stages.length >= 4 &&
+            unlockedStageIds.contains(stages[3].id)) ||
+        (stages.length >= 5 && unlockedStageIds.contains(stages[4].id));
     final sparkCenter = Offset(w * 0.50, h * 0.045);
     canvas.drawCircle(
       sparkCenter,
@@ -149,8 +152,9 @@ class JunctionMapPainter extends CustomPainter {
       Paint()..color = WjColors.accentWarm,
     );
 
-    // Warm Home Station house & lantern art anchored behind the final stop.
-    if (nodes.length >= 5) {
+    // Warm Home Station sanctuary house renders once the player reaches Bridge Line;
+    // earlier in the journey only the hopeful star light glows ahead.
+    if (nodes.length >= 5 && reachedBridge) {
       final homeUnlocked = unlockedStageIds.contains(stages[4].id);
       _drawHomeStationArt(canvas, nodes[4], homeUnlocked);
     }
