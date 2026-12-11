@@ -137,17 +137,58 @@ class _ConsentSheetState extends ConsumerState<ConsentSheet> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Would you like someone to reach out?',
-                style: WjTextStyles.title,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Sticky sheet header so scrollable form fields never overlap or extend above the header.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: WjColors.pathDot.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Would you like someone to reach out?',
+                          style: WjTextStyles.title,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: WjColors.inkSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 10),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
               const Text(
                 'If you share your contact details, a member of the ALIVE-NG team will reply within 10 minutes to answer your questions or walk alongside you. Nothing is sent unless you enter contact details and tick the consent box below. You can ask us to stop at any time.',
                 style: WjTextStyles.body,
@@ -309,6 +350,9 @@ class _ConsentSheetState extends ConsumerState<ConsentSheet> {
           ),
         ),
       ),
+    ],
+  ),
+      ),
     );
   }
 }
@@ -321,6 +365,10 @@ Future<FollowupReceipt?> showConsentSheet(
   return showModalBottomSheet<FollowupReceipt>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+    ),
     backgroundColor: WjColors.path,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

@@ -12,6 +12,7 @@ import 'core/storage/app_prefs.dart';
 import 'core/sync/account_sync_service.dart';
 import 'core/time/appwrite_push_scheduler.dart';
 import 'core/time/reminder_service.dart';
+import 'core/update/app_update_service.dart';
 import 'features/daily/daily_devotional_repository.dart';
 import 'features/followup/followup_service.dart';
 import 'features/junction/stage_progress/stage_config.dart';
@@ -84,6 +85,7 @@ class _WonderJunctionAppState extends ConsumerState<WonderJunctionApp>
         );
       }
       unawaited(ref.read(accountSyncServiceProvider.notifier).validateSession());
+      unawaited(WjInAppUpdateService.checkForUpdates(context));
     });
   }
 
@@ -103,6 +105,7 @@ class _WonderJunctionAppState extends ConsumerState<WonderJunctionApp>
     } else if (state == AppLifecycleState.resumed) {
       unawaited(audio.resumeMusic());
       unawaited(ref.read(accountSyncServiceProvider.notifier).validateSession());
+      unawaited(WjInAppUpdateService.checkForUpdates(context));
     }
   }
 

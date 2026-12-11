@@ -45,6 +45,7 @@ class _FirstJourneyScreenState extends ConsumerState<FirstJourneyScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: WjColors.path,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/audio/audio_service.dart';
 import '../../core/time/reminder_service.dart';
+import '../../core/update/app_update_service.dart';
 import '../support/support_project_screen.dart';
 import 'about_screen.dart';
 import 'account_sync_screen.dart';
@@ -334,6 +335,28 @@ class SettingsScreen extends ConsumerWidget {
                                         MaterialPageRoute<void>(
                                           builder: (_) =>
                                               const SupportProjectScreen(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  ListTile(
+                                    leading: const Icon(
+                                      Icons.system_update_rounded,
+                                      color: WjColors.bgMid,
+                                    ),
+                                    title: const Text('Check for updates'),
+                                    subtitle: const Text(
+                                      'Install the latest Wonder Junction release',
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                    onTap: () {
+                                      unawaited(audio.play(WjSfx.tap));
+                                      unawaited(
+                                        WjInAppUpdateService.checkForUpdates(
+                                          context,
+                                          manual: true,
                                         ),
                                       );
                                     },

@@ -25,11 +25,11 @@ abstract final class AppwriteConfig {
 
   static const String currentAppVersion = String.fromEnvironment(
     'WONDER_APP_VERSION',
-    defaultValue: '1.0.6',
+    defaultValue: '1.0.9',
   );
   static const int currentAppBuild = int.fromEnvironment(
     'WONDER_APP_BUILD',
-    defaultValue: 7,
+    defaultValue: 10,
   );
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.alive.wonderjunction';

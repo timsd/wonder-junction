@@ -1,5 +1,6 @@
 package com.alive.wonderjunction
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -21,6 +22,19 @@ class MainActivity : FlutterFragmentActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getLocalTimeZone" -> result.success(TimeZone.getDefault().id)
+                "getInstallSource" -> {
+                    val installer = try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            packageManager.getInstallSourceInfo(packageName).installingPackageName
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getInstallerPackageName(packageName)
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                    result.success(installer ?: "")
+                }
                 else -> result.notImplemented()
             }
         }
