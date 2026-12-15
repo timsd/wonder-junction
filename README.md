@@ -10,7 +10,7 @@ Wonder Junction (`com.alive.wonderjunction`) is an offline-first, calm puzzle an
 ## Core Experience
 
 - **First Journey Onboarding (6 Scenes):** Shapes the initial journey around what matters to the player (peace, purpose, hope, relationships) without asking religious labels.
-- **5 Progressive Station Lines:** `Arrivals` (20 handcrafted levels), `Crossroads`, `Lantern Line`, `Bridge Line`, and `Home Station` (with optional handoff to *Keepers of the Kingdom* via `KEEPERS_OF_KINGDOM_URL`).
+- **5 Progressive Station Lines:** `Arrivals` (20 handcrafted levels), `Crossroads`, `Lantern Line`, `Bridge Line`, and `Home Station` (with optional handoff to *Keepers of the Kingdom — Standing Strong in Today's Battle for Truth* via `KEEPERS_OF_KINGDOM_URL`).
 - **3 Calm Puzzle Engines:**
   - **Path Matching** (`PathPuzzleEngine`)
   - **Word Assembly** (`WordAssemblyEngine`)

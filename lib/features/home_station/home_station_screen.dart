@@ -607,8 +607,8 @@ class _HomeStationScreenState extends ConsumerState<HomeStationScreen>
             const SizedBox(height: 12),
             Text(
               hasFollowup
-                  ? 'Your next chapter is ready: continue growing with Scripture memory, mentoring, and community in ${handoff.app}.'
-                  : 'Whenever you want to go deeper, ${handoff.app} is our sibling discipleship app for Scripture memory, mentoring, and serving — and your Wonder Junction puzzles & daily devotionals always stay open here.',
+                  ? "Your next chapter is ready: continue growing in ${handoff.app} — Standing Strong in Today's Battle for Truth, Scripture memory, and the armor of God."
+                  : "Whenever you want to go deeper, ${handoff.app} (Standing Strong in Today's Battle for Truth) is the next app for growing as a follower of Christ — and your Wonder Junction puzzles & daily devotionals always stay open here.",
               style: WjTextStyles.body,
             ),
             const SizedBox(height: 18),
