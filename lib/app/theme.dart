@@ -29,7 +29,9 @@ abstract final class WjColors {
 }
 
 abstract final class WjRadii {
-  static const double card = 20.0;
+  static const double card = 16.0;
+  static const double control = 12.0;
+  static const double sheet = 20.0;
   static const double pill = 999.0;
 }
 
@@ -126,6 +128,41 @@ abstract final class WjTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(WjRadii.card),
+          side: BorderSide(
+            color: WjColors.pathDot.withValues(alpha: 0.45),
+            width: 0.8,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: WjColors.path,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(WjRadii.control),
+          borderSide: BorderSide(color: WjColors.pathDot.withValues(alpha: 0.6)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(WjRadii.control),
+          borderSide: BorderSide(color: WjColors.pathDot.withValues(alpha: 0.6)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(WjRadii.control),
+          borderSide: const BorderSide(color: WjColors.bgMid, width: 1.8),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: WjColors.path,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(WjRadii.sheet),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: WjColors.path,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
