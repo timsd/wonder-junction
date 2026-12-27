@@ -3,6 +3,13 @@ workflows:
     name: Wonder Junction iOS (TestFlight / App Store)
     max_build_duration: 90
     instance_type: mac_mini_m2
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+      cancel_previous_builds: true
     integrations:
       app_store_connect: alive_app_store_connect
     environment:
@@ -47,6 +54,18 @@ workflows:
     name: Wonder Junction iOS (Unsigned Compile Verification)
     max_build_duration: 60
     instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'ios/**'
+          - 'pubspec.yaml'
     environment:
       flutter: stable
       xcode: latest
